@@ -386,7 +386,7 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
   <section class="block">
     <h2>鼓區方案</h2>
     <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆。有罩或屏的方案都會把台上機櫃從畫面移除，切回現況就回來">方案
-      <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option><option value="shield">未來：鼓屏（開頂）＋墊高，移除機櫃</option></select></label>
+      <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option><option value="shield">未來：鼓屏（開頂）＋墊高，移除機櫃</option><option value="bethel">Bethel 式透明鼓箱（深色頂、後方開放）＋腳輪平台</option></select></label>
     <label class="fld" title="鼓台墊高。鋁擠型的底座本身含輪子，最低 20 cm">墊高
       <select id="optRiser"><option value="0">不墊</option><option value="0.2" selected>20 cm</option><option value="0.3">30 cm</option><option value="0.4">40 cm</option></select></label>
     <label class="chk"><input type="checkbox" id="optBeams" checked>顯示投影光路（以幕降下檢查）</label>
@@ -1466,52 +1466,186 @@ function exportGLB(root) {
 //   S2466x2 雙片獨立吸音屏 3 組（每片 24"W × 66"H）；S2224 吸音片 7 片（22"W × 24"H），魔鬼氈貼在壓克力內側
 //   SL8466 吸音頂蓋 84"W × 66"L，附兩根鋁伸縮支撐桿；Sorber 芯 1.6" 厚；6" 夾式風扇
 //   占地「約」7'W × 9'D × 6.5'H；後方約 3–4' 開口通風；出入口在後方吸音屏與前方壓克力交接處
-//   排法（前 3 片、兩側各 2 片外張 8°、吸音屏兩側各 1 組、後方 1 組）是 ④，原廠只說占地可變
+//   排法（前 3 片、兩側各 2 片垂直往後排成矩形、吸音屏兩側各 1 組、後方 1 組）是 ④，原廠只說占地可變；矩形排法寬約 76"（12-08 由外張 8°、寬 84" 改）
+// Bethel 式全透明鼓箱、原聲鼓組與鼓麥：2026-12-08 依 Bethel 主堂兩支影片與 2023 年 Bethel 現場錄影（私人提供）重建，出處與層級寫在各函式上方
 // 鋁擠型自製罩：韓吉 2025 口述「骨架加輪子、壓克力板」（③）；以下尺寸全是提案值 ④
 // 鼓屏（2026-12-08 加，對應 drum-plan-2027 方案乙「鼓屏＋墊高」）：開頂、無後牆、無吸音屏。
-//   面板沿用上面 IsoPac 同款 24"W × 66"H、¼" 壓克力（面板規格 ①）；5 片（前 3、兩側各 1 片外張 20°）與墊高 2.3 × 2.0 m 是提案值 ④
+//   面板沿用上面 IsoPac 同款 24"W × 66"H、¼" 壓克力（面板規格 ①）；7 片（前 3、兩側各 2 片垂直往後成矩形，比照 Bethel 2019 鼓屏 7 片，12-08 深夜他指定；片數 ③ Gemini 數 2019 影格）與墊高 2.3 × 2.0 m 是提案值 ④
 //   有罩或屏的方案（IsoPac、鋁擠、鼓屏）都把舞台機櫃（p_rack）從畫面移除（他 12-08 指定），罩體連鼓組東移、東緣補到機櫃原本的東緣（12-08 先鼓屏、後他說「都要移」），東緣補到機櫃原本的東緣（他 12-08 指定）
 
 var IN = 0.0254;
+var DRUM_OH_R = 1.58, DRUM_OH_L = 1.65; // overhead 麥頭離鼓台面高度：右 156–161、左 >159 cm（Gemini 影格量測，12-08 裁決取下緣）
 var DRUM_OPT = {
-  isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 84 * IN, D: 108 * IN, H: 78 * IN, hide: ['rack'], shiftIntoHidden: true },
+  isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 76 * IN, D: 108 * IN, H: 78 * IN, hide: ['rack'], shiftIntoHidden: true },
   alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2, hide: ['rack'], shiftIntoHidden: true },
-  shield: { label: '鼓屏（開頂壓克力）＋墊高，移除機櫃', W: 2.3, D: 2.0, H: 66 * IN, open: true, hide: ['rack'], shiftIntoHidden: true }
+  shield: { label: '鼓屏（開頂壓克力）＋墊高，移除機櫃', W: 2.3, D: 2.0, H: 66 * IN, open: true, hide: ['rack'], shiftIntoHidden: true },
+  bethel: { label: 'Bethel 式透明鼓箱（深色頂蓋、後方開放、腳輪平台）', W: 2.2, D: 2.2, H: 1.85, deck: 0.2, rack: false, clear: true, hide: ['rack'], shiftIntoHidden: true }
 };
 
-// 原聲鼓組（drum-plan-2027 報告的規格：13/16/24、14×8 小鼓、16 HH、24 ride；crash 尺寸 ④）
+// 原聲鼓組（2026-12-08 依 Bethel 主堂畫面重建，見 bethel-drum-ref/10-dig報告.md）
+// 尺寸照本教會計劃規格：24" 大鼓、13" tom、16" 落地 tom、14×8 小鼓、16" HH、24" ride（drum-plan-2027 報告 ②）；大鼓深 14"、tom 深 9"、crash 20" 是 ④
+// 配置照 Bethel 主堂兩支影片（①）：一顆 tom 掛在大鼓上、一顆落地 tom、沒有 rack；斜臂鈸架、hi-hat 直架；大鼓前皮開孔、大鼓麥從孔伸進去用短架；
+//   tom 麥夾在鼓框上；鼓椅 DW Airlift 圓椅面（Churchfront 2019 11:14；Bethel Production 2021 1:54–2:00）
+// 鼓麥照本教會計劃清單（D6、545 ×2、D2、D4；overhead 先用在庫 KSM137 單聲道，drum-plan-2027 ②④）；外形為原廠尺寸 ①：
+//   Audix D6 長 117、格網徑 51、尾徑 21.5 mm；D2／D4 長 100、格網徑 39、尾徑 21.5 mm；Shure 545SD 長 157、徑 31.9 mm；KSM137 長 122、徑 20 mm
+//   545 兩支分給小鼓上下面、夾具鵝頸長度、overhead 高度 1.6 m 都是 ④（DVICE 原廠沒給外形尺寸）
 // 局部座標：鼓手面向 +z（南、會眾），右手在 −x。原點＝套鼓中心地面
+function v3(a) { return a.isVector3 ? a.clone() : new THREE.Vector3(a[0], a[1], a[2]); }
+function rod(G, p, q, r, m) { // 從 p 到 q 的圓桿
+  var a = v3(p), b = v3(q), d = b.clone().sub(a), L = d.length();
+  var c = cyl(r, r, L, m, 8); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); c.position.copy(a); G.add(c); return c;
+}
+function ringY(r, tube, m) { var g = new THREE.TorusGeometry(r, tube, 6, 40); g.rotateX(Math.PI / 2); return new THREE.Mesh(g, typeof m === 'string' ? mat(m) : m); }
+function lathe(prof, m, seg) { // prof：[[半徑, 高], ...]，沿 +y
+  return new THREE.Mesh(new THREE.LatheGeometry(prof.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), seg || 20), typeof m === 'string' ? mat(m) : m);
+}
+var MIC_SPEC = { // 外形剖面（mm，[半徑, 由尾端起的長度]）；長度與直徑是原廠尺寸 ①，剖面曲線 ④
+  D6: { L: 117, prof: [[0, 0], [10.75, 0], [10.75, 28], [17, 52], [25.5, 82], [25.5, 106], [19, 117], [0, 117]], grille: 82 },
+  D2: { L: 100, prof: [[0, 0], [10.75, 0], [10.75, 38], [19.5, 66], [19.5, 92], [14, 100], [0, 100]], grille: 66 },
+  D4: { L: 100, prof: [[0, 0], [10.75, 0], [10.75, 38], [19.5, 66], [19.5, 92], [14, 100], [0, 100]], grille: 66 },
+  S545: { L: 157, prof: [[0, 0], [12, 0], [15.95, 8], [15.95, 125], [15.95, 140], [13.5, 152], [8, 157], [0, 157]], grille: 125 },
+  KSM137: { L: 122, prof: [[0, 0], [10, 0], [10, 95], [10, 122], [0, 122]], grille: 95 },
+  C451: { L: 160, prof: [[0, 0], [9.5, 0], [9.5, 122], [9.5, 160], [0, 160]], grille: 122 }, // AKG C451 B 160 × Ø19 mm（① Harman cut sheet）；12-08 起不用
+  SM57: { L: 157, prof: [[0, 0], [9.5, 0], [12, 20], [12, 112], [16, 118], [16, 148], [12, 157], [0, 157]], grille: 118 }, // 長 157、最寬 32 mm（① Shure spec sheet），剖面曲線 ④
+  MD441: { L: 270, prof: [[0, 0], [12, 0], [16, 30], [17.5, 60], [17.5, 170], [17.5, 262], [14, 270], [0, 270]], grille: 170 }, // Sennheiser MD 441-U 270 × 33 × 36 mm（① Sennheiser datasheet），以半徑 17.5 的圓柱近似、剖面與網罩段 ④
+  I5: { L: 141.5, prof: [[0, 0], [11.5, 0], [11.5, 30], [15, 70], [18.75, 100], [18.75, 134], [15, 141.5], [0, 141.5]], grille: 100 }, // Audix i5 長 141.5、底徑 23、頂徑 37.5 mm（① Audix 手冊），剖面曲線 ④
+  C414: { L: 160, box: [50, 38], grille: 62 } // AKG C414 XL II 50 × 38 × 160 mm（① Harman）；側收方頭，網罩段長 62 mm 與金色網罩 ④
+};
+// 一支麥：格網端在 head，朝 target 收音；回傳尾端位置。剖面在 grille（mm）處切成機身與格網兩色
+function micAt(G, kind, head, target, back) {
+  var s = MIC_SPEC[kind], L = s.L / 1000, h = v3(head), dir = v3(target).sub(h).normalize(), base = h.clone().sub(dir.clone().multiplyScalar(L));
+  if (s.box) { // 側收方頭電容：機身沿 back 方向（麥頭→麥尾）擺，寬面朝 target；head 是振膜中心
+    var bw = s.box[0] / 1000, bd = s.box[1] / 1000, c = s.grille / 1000, gb = new THREE.Group();
+    var ax = v3(back).sub(h).normalize(), up = ax.clone().negate(), f = v3(target).sub(h);
+    f.sub(up.clone().multiplyScalar(f.dot(up))).normalize();
+    var xx = new THREE.Vector3().crossVectors(up, f);
+    var tail = h.clone().add(ax.clone().multiplyScalar(L - c / 2));
+    gb.add(boxMesh(bw, L - c, bd, '#2b2c2e'));
+    gb.add(at(boxMesh(bw * 0.96, c, bd * 0.96, '#b9a46c'), 0, L - c, 0));
+    gb.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, up, f)); gb.position.copy(tail); G.add(gb); return tail;
+  }
+  var g = new THREE.Group(), P = s.prof.map(function (p) { return [p[0] / 1000, p[1] / 1000]; }), cut = s.grille / 1000;
+  var rc = P.filter(function (p) { return Math.abs(p[1] - cut) < 1e-6 && p[0] > 0; })[0][0];
+  var bodyP = P.filter(function (p) { return p[1] < cut - 1e-6; }).concat([[rc, cut], [0, cut]]);
+  var grilleP = [[0, cut], [rc, cut]].concat(P.filter(function (p) { return p[1] > cut + 1e-6; }));
+  g.add(lathe(bodyP, '#2b2c2e')); g.add(lathe(grilleP, '#5a5d61'));
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); g.position.copy(base); G.add(g);
+  return base;
+}
+// 夾鼓框的鵝頸夾具（DVICE 式，外形 ④）：rim 點 → 麥尾
+function rimClip(G, rimPt, micBase) {
+  var r = v3(rimPt), m = micBase.clone();
+  G.add(at(boxMesh(0.025, 0.035, 0.03, '#1d1d1f'), r.x, r.y - 0.025, r.z));
+  var mid = r.clone().lerp(m, 0.5); mid.y += 0.03;
+  rod(G, r, mid, 0.004, '#1d1d1f'); rod(G, mid, m, 0.004, '#1d1d1f');
+}
+// 麥架：三腳底座＋直桿＋斜臂到 tip
+function boomStand(G, x, z, h, tip, legR) {
+  var metal = '#2a2a2a'; legR = legR || 0.3;
+  for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.5; rod(G, [x, Math.min(0.12, h * 0.4), z], [x + Math.cos(a) * legR, 0.005, z + Math.sin(a) * legR], 0.008, metal); }
+  rod(G, [x, 0.02, z], [x, h, z], 0.011, metal);
+  rod(G, [x, h, z], tip, 0.007, metal);
+}
 function drumKitAcoustic(G) {
-  var shell = mat('#6b3a24'), head = mat('#eeeae0'), metal = mat('#b9bab8'), black = mat('#2a2a2a'), cym = mat('#c9a24e');
-  function drumZ(d, len, x, y, z, rx) { // 鼓身沿 y 軸，rx 旋轉
-    var g = new THREE.Group();
-    g.add(at(cyl(d / 2, d / 2, len, shell, 28), 0, -len / 2, 0));
-    g.add(at(cyl(d / 2 + 0.006, d / 2 + 0.006, 0.012, head, 28), 0, len / 2 - 0.006, 0));
-    g.position.set(x, y, z); g.rotation.x = rx || 0; G.add(g); return g;
+  var shell = mat('#7a4a2c'), head = mat('#eeeae0'), chrome = mat('#a4a8ab'), black = mat('#2a2a2a'), cym = mat('#c9a24e', { side: THREE.DoubleSide }), rug = mat('#3b3633');
+  // 鼓：沿局部 y 軸、中心在原點
+  function drum(d, len, o) {
+    o = o || {}; var g = new THREE.Group(), r = d / 2;
+    g.add(at(cyl(r, r, len, shell, 32), 0, -len / 2, 0));
+    g.add(at(cyl(r + 0.002, r + 0.002, 0.003, head, 32), 0, len / 2 - 0.001, 0));
+    g.add(at(cyl(r + 0.002, r + 0.002, 0.003, head, 32), 0, -len / 2 - 0.002, 0));
+    [len / 2, -len / 2].forEach(function (y) { g.add(at(ringY(r + 0.006, o.hoopT || 0.0055, o.hoop || chrome), 0, y, 0)); });
+    var n = o.lugs || 10, lh = Math.min(len * 0.35, 0.045);
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, lug = boxMesh(0.011, lh, 0.014, chrome);
+      lug.position.set(Math.cos(a) * (r + 0.006), -lh / 2, Math.sin(a) * (r + 0.006)); lug.rotation.y = -a; g.add(lug);
+    }
+    return g;
   }
-  function stand(x, z, h) { G.add(at(cyl(0.011, 0.011, h, metal, 6), x, 0, z)); G.add(at(cyl(0.2, 0.2, 0.01, metal, 3), x, 0.02, z)); }
-  function cymbal(d, x, y, z, tilt) {
-    var c = at(cyl(d / 2, d * 0.06, 0.012, cym, 28), x, y, z); c.rotation.x = tilt || 0; G.add(c); stand(x, z, y);
+  function place(g, x, y, z, rx) { g.position.set(x, y, z); g.rotation.x = rx || 0; G.add(g); g.updateMatrix(); return g; }
+  function lp(g, p) { return v3(p).applyMatrix4(g.matrix); } // 鼓局部點 → 套鼓局部
+  function cymbal(d, x, y, z, tilt, tiltZ) {
+    var R = d / 2, c = lathe([[0.004, 0.022], [0.12 * R, 0.022], [0.2 * R, 0.006], [R, -0.008]], cym, 40);
+    c.position.set(x, y, z); c.rotation.x = tilt || 0; c.rotation.z = tiltZ || 0; G.add(c); return c;
   }
-  // 大鼓 24"×14"（深 14" ④），橫放，前鼓皮朝南
-  drumZ(24 * IN, 14 * IN, 0, 12 * IN + 0.02, 0.15, Math.PI / 2);
-  G.add(at(boxMesh(0.12, 0.03, 0.25, black), 0, 0, -0.12)); // 踏板
-  // 小鼓 14"×8"，高約 0.64
-  drumZ(14 * IN, 8 * IN, 0.26, 0.64, -0.12, -0.12); stand(0.26, -0.12, 0.54);
-  // 13" tom 架在大鼓上
-  drumZ(13 * IN, 9 * IN, 0.02, 0.8, 0.1, -0.35);
-  // 16" 落地 tom（16×16）
-  drumZ(16 * IN, 16 * IN, -0.47, 0.62, -0.08, -0.08);
-  [[-0.6, -0.2], [-0.34, -0.2], [-0.47, 0.06]].forEach(function (p) { G.add(at(cyl(0.008, 0.008, 0.4, metal, 6), p[0], 0, p[1])); });
-  // 銅鈸：16" HH、24" ride、20" crash（④）
-  cymbal(16 * IN, 0.55, 0.92, -0.05); cymbal(16 * IN, 0.55, 0.95, -0.05);
-  cymbal(24 * IN, -0.6, 1.02, 0.3, 0.12);
-  cymbal(20 * IN, 0.38, 1.42, 0.38, 0.2);
-  // 鼓椅與比例鼓手（坐姿頭頂約 1.33）
-  G.add(at(cyl(0.18, 0.18, 0.08, black, 20), 0, 0.5, -0.52)); G.add(at(cyl(0.02, 0.02, 0.5, metal, 6), 0, 0, -0.52));
+  function tripod(x, z, r, h0, m) { for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.3; rod(G, [x, h0, z], [x + Math.cos(a) * r, 0.01, z + Math.sin(a) * r], 0.009, m || chrome); } }
+  // 鼓下地毯 1.8 × 1.6 m（④；Bethel 鼓箱內鋪深色地毯 ①）
+  G.add(at(boxMesh(1.8, 0.008, 1.6, rug), 0, 0, -0.08));
+  // 大鼓 24" × 14"：橫放，前鼓皮（局部 +y）朝南；鼓圈用木色
+  var kL = 14 * IN, kick = drum(24 * IN, kL, { hoop: shell, hoopT: 0.012, lugs: 10 });
+  kick.add(at(cyl(2.5 * IN, 2.5 * IN, 0.004, '#151515', 24), 0.12, kL / 2 + 0.002, 0.14)); // 前皮開孔 5"（Bethel 2021 開孔在右下 ①、尺寸 ④）
+  place(kick, 0, 12 * IN + 0.02, 0.15, Math.PI / 2);
+  [1, -1].forEach(function (s) { rod(G, [s * 0.27, 0.22, 0.27], [s * 0.38, 0.01, 0.36], 0.007, chrome); }); // 腳架
+  // 大鼓踏板（DW 9000 式，外形 ④）
+  var pz = -0.05, fb = boxMesh(0.09, 0.02, 0.27, black); fb.position.set(0, 0.005, pz - 0.17); fb.rotation.x = -0.18; G.add(fb);
+  rod(G, [-0.05, 0.01, pz], [-0.05, 0.2, pz], 0.008, chrome); rod(G, [0.05, 0.01, pz], [0.05, 0.2, pz], 0.008, chrome);
+  rod(G, [0, 0.19, pz], [0, 0.36, pz + 0.02], 0.004, chrome); G.add(at(cyl(0.03, 0.03, 0.05, '#dddddd', 12), 0, 0.34, pz + 0.02));
+  // 小鼓 14" × 8"：鼓面約 0.66 m，往鼓手微傾；三腳籃架
+  var sL = 8 * IN, snare = place(drum(14 * IN, sL, { lugs: 10 }), 0.3, 0.66 - sL / 2, -0.14, -0.1);
+  tripod(0.3, -0.14, 0.24, 0.3); rod(G, [0.3, 0.3, -0.14], [0.3, 0.55, -0.14], 0.01, chrome);
+  [0, 2.094, 4.19].forEach(function (a) { rod(G, [0.3, 0.53, -0.14], [0.3 + Math.cos(a) * 0.16, 0.555, -0.14 + Math.sin(a) * 0.16], 0.005, chrome); });
+  // 13" × 9" tom 掛在大鼓上（配置 ①、尺寸 ④）
+  var tL = 9 * IN, tom = place(drum(13 * IN, tL, { lugs: 8 }), 0.06, 0.84, 0.1, -0.38);
+  rod(G, [0.03, 12 * IN + 0.02 + 0.305, 0.16], lp(tom, [0, -tL / 2 + 0.02, -0.09]), 0.011, chrome);
+  // 16" × 16" 落地 tom，三支腳
+  var fL = 16 * IN, floor = place(drum(16 * IN, fL, { lugs: 8 }), -0.5, 0.66 - fL / 2, -0.06, -0.05);
+  [0.6, 2.7, 4.6].forEach(function (a) { var p = lp(floor, [Math.cos(a) * 0.215, 0.05, Math.sin(a) * 0.215]); rod(G, p, [p.x + Math.cos(a) * 0.1, 0.01, p.z + Math.sin(a) * 0.1], 0.007, chrome); });
+  // Hi-hat 16"：直架（Bethel 2019 ①），踏板朝鼓手
+  var hx = 0.6, hz = -0.04, HH_Y = 0.90; // HH 上片離台面（12-08 裁決）
+  tripod(hx, hz, 0.25, 0.35); rod(G, [hx, 0.02, hz], [hx, 0.875, hz], 0.012, chrome); rod(G, [hx, 0.87, hz], [hx, 0.98, hz], 0.004, chrome);
+  G.add(at(boxMesh(0.09, 0.02, 0.26, black), hx, 0.01, hz - 0.2));
+  cymbal(16 * IN, hx, HH_Y - 0.02, hz); cymbal(16 * IN, hx, HH_Y, hz);
+  // 鈸組照 Bethel 2019 三個位置（他 12-08 指定）：HH 左、crash 左前偏中、ride 右（①）。尺寸照本教會計劃（16 HH、24 ride、20 crash ④）
+  // 高度從台面算，Churchfront 2019 影格三方量測後裁決（12-08）：HH 上片 0.90、ride 鈸心 1.00、crash 1.13 m，誤差約 ±8–10 cm
+  //   依據：以 22" 大鼓當比例尺的兩組量測（Gemini 93／115／102–105；盲核前視 84–94／127／97）收斂；盲核後視 81／97–104／86 靠鼓椅高度下限假設，偏低
+  // Ride 24"、crash 20"：斜臂鈸架（Bethel ①）
+  tripod(-0.86, 0.32, 0.3, 0.32); rod(G, [-0.86, 0.02, 0.32], [-0.86, 0.83, 0.32], 0.012, chrome); rod(G, [-0.86, 0.83, 0.32], [-0.64, 0.99, 0.22], 0.009, chrome);
+  cymbal(24 * IN, -0.64, 1.00, 0.22, -0.14, -0.1);
+  tripod(0.72, 0.44, 0.3, 0.32); rod(G, [0.72, 0.02, 0.44], [0.72, 0.91, 0.44], 0.012, chrome); rod(G, [0.72, 0.91, 0.44], [0.42, 1.12, 0.34], 0.009, chrome);
+  cymbal(20 * IN, 0.42, 1.13, 0.34, -0.3, 0.12);
+  // 鼓椅：DW Airlift 式圓椅面（Bethel 2019 ①；椅面徑 0.36 m、高 0.52 m ④）
+  tripod(0, -0.55, 0.27, 0.16, black); rod(G, [0, 0.12, -0.55], [0, 0.47, -0.55], 0.025, chrome);
+  G.add(at(cyl(0.18, 0.17, 0.09, '#1c1c1c', 24), 0, 0.47, -0.55));
+  // 比例鼓手（坐姿頭頂約 1.33）
   var body = mat('#6d7f8c');
-  G.add(at(cyl(0.16, 0.14, 0.6, body, 14), 0, 0.58, -0.55));
-  var hd = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), body); hd.position.set(0, 1.26, -0.52); G.add(hd);
+  G.add(at(cyl(0.16, 0.14, 0.6, body, 14), 0, 0.56, -0.58));
+  var hd = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), body); hd.position.set(0, 1.24, -0.55); G.add(hd);
+
+  // ---- 鼓麥 ----
+  // 大鼓：D6 從前皮孔伸進去，指向打點；短麥架放在大鼓前方（Bethel 2021 ①）
+  var kb = micAt(G, 'D6', lp(kick, [0.12, kL / 2 - 0.03, 0.14]), lp(kick, [0, -kL / 2, 0]));
+  boomStand(G, 0.36, 0.72, 0.24, kb, 0.2);
+  // 小鼓上 Shure SM57、小鼓下 Sennheiser MD 441（Bethel 輸入表 ①），夾在前左側鼓框（擺位 ④）
+  var ux = 0.55, uz = 0.83, sr = 7 * IN;
+  rimClip(G, lp(snare, [ux * (sr + 0.01), sL / 2, uz * (sr + 0.01)]), micAt(G, 'SM57', lp(snare, [ux * sr * 0.72, sL / 2 + 0.05, uz * sr * 0.72]), lp(snare, [ux * sr * 0.15, sL / 2, uz * sr * 0.15])));
+  rimClip(G, lp(snare, [ux * (sr + 0.01), -sL / 2, uz * (sr + 0.01)]), micAt(G, 'MD441', lp(snare, [ux * sr * 0.6, -sL / 2 - 0.05, uz * sr * 0.6]), lp(snare, [0, -sL / 2, 0])));
+  // tom：D2（掛 tom）、D4（落地 tom），夾鼓框（Bethel ①）
+  function tomMic(g, d, len, kind, ang) {
+    var r = d / 2, cx = Math.cos(ang), cz = Math.sin(ang);
+    rimClip(G, lp(g, [cx * (r + 0.01), len / 2, cz * (r + 0.01)]), micAt(G, kind, lp(g, [cx * r * 0.75, len / 2 + 0.05, cz * r * 0.75]), lp(g, [cx * r * 0.2, len / 2, cz * r * 0.2])));
+  }
+  tomMic(tom, 13 * IN, tL, 'D2', 1.2);
+  tomMic(floor, 16 * IN, fL, 'D4', 1.9);
+  // 以下照 Bethel 主堂輸入表（課程講義，①；見 bethel-drum-ref/30-Bethel設備清單-鼓麥.md）
+  // HiHat：Audix i5 垂直朝下，麥頭在上片外側（+x）鈸面上方約 10 cm；支桿從 hi-hat 架往前繞過鈸緣再往上（Churchfront 標註 01 ①，高度 ±8 cm）
+  var hhH = [hx + 0.1, HH_Y + 0.10, hz], hhT = micAt(G, 'I5', hhH, [hx + 0.1, HH_Y, hz]);
+  G.add(at(boxMesh(0.03, 0.04, 0.03, '#1d1d1f'), hx, 0.6, hz));
+  var j1 = [hx + 0.06, 0.62, hz + 0.28], j2 = [hx + 0.1, hhT.y + 0.06, hz + 0.06];
+  rod(G, [hx, 0.6, hz], j1, 0.006, '#1d1d1f'); rod(G, j1, j2, 0.006, '#1d1d1f'); rod(G, j2, hhT, 0.006, '#1d1d1f');
+  // Kick Out：Sennheiser e901 邊界麥，平放在大鼓前方地毯上、對著前鼓皮（擺位 ④；外形 126.5 × 105 × 26.5 mm ① Sennheiser 規格頁）
+  var e9 = boxMesh(0.105, 0.0265, 0.1265, '#2b2c2e'); e9.position.set(-0.12, 0.008, 0.45); G.add(e9);
+  // Overhead：AKG C414 XL II 一對（1-L、2-R ①），側收、寬面朝下近水平架（Churchfront 2019 影格 ①）
+  //   右：立桿在 ride 與落地 tom 前方、靠右側板，斜臂往內偏後伸，麥頭在 ride 內半側上方、介於 ride 與落地 tom 之間；左：立桿靠左側板偏前，斜臂往內伸，麥頭在 crash 偏後上方
+  //   立桿位置照 2023 年 Bethel 現場錄影（私人提供，①形態，座標 ④）；2019 影格的右支立桿在鼓手右後方，12-08 深夜改成 2023 擺法
+  //   2023 影片兩支麥頭都貼在頂蓋下方約 10–20 cm，視平線估算離台面約 1.55–1.65 m，和 2019 量測一致，所以高度不改
+  //   轉軸高約 1.35–1.37 m（Gemini 量測 ①）；左麥頭被畫框切掉，高度是下限推估 ④
+  //   機身水平：斜臂往上斜，麥克風在臂端夾頭處折成水平，麥頭朝外延伸、寬面（收音面）朝下（Churchfront 2019 11:20、11:22 特寫與 11:10 前側景 ①；特寫是仰拍，畫面上麥頭端略高約 10°，真實傾角換算不出，誤差 ±15° ④）
+  //   12-08 晚以前機身與斜臂同一直線、上仰約 19°，他指出角度不對後改
+  function ohLevel(p, h) { return [p[0], h[1], p[2]]; } // 讓 micAt 的機身軸線取斜臂的水平投影
+  var pR = [-0.72, 1.35, 0.58], hR = [-0.45, DRUM_OH_R, 0.08];
+  boomStand(G, pR[0], pR[2], pR[1], micAt(G, 'C414', hR, [-0.25, 0.7, 0.0], ohLevel(pR, hR)), 0.16);
+  var pL = [0.78, 1.37, 0.46], hL = [0.42, DRUM_OH_L, 0.14];
+  boomStand(G, pL[0], pL[2], pL[1], micAt(G, 'C414', hL, [0.25, 0.7, 0.0], ohLevel(pL, hL)), 0.18);
 }
 
 // 一片板子：從 (x0,z0) 到 (x1,z1)，底高 y0、高 h、厚 t
@@ -1534,7 +1668,7 @@ function riserMesh(G, W, D, h, casters) {
 function buildIsoPac(G, riserH) {
   var o = DRUM_OPT.isopac, D = o.D, f = D / 2, y0 = riserH;
   var acr = mat('#cfe6ee', { opacity: 0.22 }), edge = mat('#9fb0b6'), hinge = mat('#e4ecef', { opacity: 0.6 }), sorb = mat('#3d4248'), sorbIn = mat('#4a5058');
-  var P = 24 * IN, Hp = 66 * IN, Hx = 12 * IN, t = 0.25 * IN, sp = 8 * D2R;
+  var P = 24 * IN, Hp = 66 * IN, Hx = 12 * IN, t = 0.25 * IN, sp = 0; // 兩側垂直，矩形（12-08 他指定；原本外張 8° 是 ④）
   riserMesh(G, o.W + 0.12, D, riserH);
   // 前 3 片
   var pts = [[-1.5 * P, f], [-0.5 * P, f], [0.5 * P, f], [1.5 * P, f]];
@@ -1605,22 +1739,68 @@ function buildAlu(G, riserH) {
   return { top: y0 + Hh + 0.06, foot: [x0, x1, z0, z1], kitZ: z1 - 0.73 };
 }
 
-// 鼓屏：局部原點＝墊高中心、舞台面；front = +z。前 3 片一直線，兩側各 1 片往後外張 20°，沒有頂蓋與後牆
+// 鼓屏：局部原點＝墊高中心、舞台面；front = +z。前 3 片一直線，兩側各 2 片垂直往後（矩形 7 片，12-08 深夜他指定；原本 5 片、更早外張 20°），沒有頂蓋與後牆
 function buildShield(G, riserH) {
   var o = DRUM_OPT.shield, W = o.W, D = o.D, y0 = riserH;
   var acr = mat('#cfe6ee', { opacity: 0.22 }), hinge = mat('#e4ecef', { opacity: 0.6 }), foot = mat('#2a2a2a');
-  var P = 24 * IN, Hp = o.H, t = 0.25 * IN, sp = 20 * D2R, f = D / 2 - 0.08;
+  var P = 24 * IN, Hp = o.H, t = 0.25 * IN, f = D / 2 - 0.08; // 兩側各 2 片垂直往後，整個做成矩形（他 12-08 指定）
   riserMesh(G, W, D, riserH);
   var pts = [[-1.5 * P, f], [-0.5 * P, f], [0.5 * P, f], [1.5 * P, f]];
-  var Lb = [-1.5 * P - Math.sin(sp) * P, f - Math.cos(sp) * P], Rb = [1.5 * P + Math.sin(sp) * P, f - Math.cos(sp) * P];
-  var segs = [[pts[0], pts[1]], [pts[1], pts[2]], [pts[2], pts[3]], [Lb, pts[0]], [pts[3], Rb]];
+  var Lm = [-1.5 * P, f - P], Rm = [1.5 * P, f - P], Lb = [-1.5 * P, f - 2 * P], Rb = [1.5 * P, f - 2 * P];
+  var segs = [[pts[0], pts[1]], [pts[1], pts[2]], [pts[2], pts[3]], [Lm, pts[0]], [Lb, Lm], [pts[3], Rm], [Rm, Rb]];
   segs.forEach(function (s) { G.add(slab(s[0][0], s[0][1], s[1][0], s[1][1], y0, Hp, t, acr)); });
   // 全長鉸鏈與兩端橡膠腳
-  pts.concat([Lb, Rb]).forEach(function (p) { G.add(at(boxMesh(0.014, Hp, 0.014, hinge), p[0], y0, p[1])); });
+  pts.concat([Lm, Rm, Lb, Rb]).forEach(function (p) { G.add(at(boxMesh(0.014, Hp, 0.014, hinge), p[0], y0, p[1])); });
   [Lb, Rb].forEach(function (p) { G.add(at(boxMesh(0.05, 0.02, 0.12, foot), p[0], y0, p[1])); });
   // 鼓組：大鼓前鼓皮離前方壓克力約 30 cm（④）
   var K = new THREE.Group(); K.position.set(0, y0, f - 0.3 - 0.33); drumKitAcoustic(K); G.add(K);
   return { top: y0 + Hp, foot: [-W / 2, W / 2, -D / 2, D / 2], kitZ: f - 0.63 };
+}
+
+// Bethel 式透明鼓箱（2026-12-08 加，同日深夜依 2023 年 Bethel 現場錄影兩段（私人提供，檔案資訊只留在本機參考檔）改）：
+//   2023 錄影（①形態）：前與兩側是大片透明板，板頂有雙孔夾具、每側中段有一道接縫；
+//     頂蓋是一整片深色不透光板，蓋滿整個占地（含後段）；後方開放，線材直接從後緣垂到地面；平台有腳輪腳座、銀色鋁邊、深色地毯
+//     鼓手左後方台上有帶腳輪的灰色機櫃，座椅左側有落地風扇對著鼓手
+//   2021 導覽 1:54–2:00 的頂看起來是透明板加深色框；2023 改成深色頂蓋，這裡照 2023
+//   尺寸全是本教會提案值 ④：寬 2.2、深 2.2（比照鋁擠型罩，2.4 寬會撞東側摺面與 FOH）、8 mm 壓克力；
+//     板高 1.85 m：2023 錄影第二段第 1 秒以視平線估頂蓋離台面約 1.7–1.9 m（crash 近乎成一直線當視平線、手機直式約 38 px/度，④）；原本 2.1 m 是提案值
+//     機櫃 0.56 × 0.56 × 0.72 m（預設不畫，見下方 o.rack）、風扇徑 0.34 m
+//   12-08 深夜改了兩次：先從四面封閉、整片透明頂改成後段開放無頂（讀第一段時把畫面上緣的深色邊判成沒有頂，判錯）；再依第二段改成深色頂蓋蓋滿、後方開放
+function buildBethel(G, riserH) {
+  var o = DRUM_OPT.bethel, W = o.W, D = o.D, Hh = o.H, deck = Math.max(o.deck, riserH);
+  var acr = mat('#cfe6ee', { opacity: 0.18 }), rail = mat('#26282a'), alu = mat('#c4c7c9'), clip = mat('#b8bcbf');
+  riserMesh(G, W, D, deck, true);
+  var y0 = deck, x0 = -W / 2, x1 = W / 2, z0 = -D / 2, z1 = D / 2, p = 0.035;
+  // 平台邊緣銀色鋁框（①形態）
+  G.add(at(boxMesh(W, 0.04, p, alu), 0, y0, z1 - p / 2)); G.add(at(boxMesh(W, 0.04, p, alu), 0, y0, z0 + p / 2));
+  G.add(at(boxMesh(p, 0.04, D, alu), x0 + p / 2, y0, 0)); G.add(at(boxMesh(p, 0.04, D, alu), x1 - p / 2, y0, 0));
+  // 前面整片、兩側整片延伸到平台後緣；後方開放
+  G.add(slab(x0, z1, x1, z1, y0 + 0.04, Hh - 0.04, 0.008, acr));
+  G.add(slab(x1, z1, x1, z0, y0 + 0.04, Hh - 0.04, 0.008, acr));
+  G.add(slab(x0, z1, x0, z0, y0 + 0.04, Hh - 0.04, 0.008, acr));
+  // 接縫與板頂雙孔夾具（①形態）：前面兩道、兩側中段各一道、四個角
+  [[-W / 6, z1], [W / 6, z1], [x0, 0], [x1, 0], [x0, z1], [x1, z1], [x0, z0], [x1, z0]].forEach(function (c) {
+    G.add(at(boxMesh(0.012, Hh - 0.04, 0.012, acr), c[0], y0 + 0.04, c[1]));
+    G.add(at(boxMesh(0.05, 0.03, 0.05, clip), c[0], y0 + Hh - 0.05, c[1]));
+  });
+  // 頂蓋：深色不透光板蓋滿占地（①形態），厚 6 cm、外圈深色框（④）
+  G.add(at(boxMesh(W + 0.02, 0.06, D + 0.02, '#2b2c2f'), 0, y0 + Hh, 0));
+  G.add(at(boxMesh(W + 0.04, 0.08, 0.03, rail), 0, y0 + Hh - 0.01, z1 + 0.01)); G.add(at(boxMesh(W + 0.04, 0.08, 0.03, rail), 0, y0 + Hh - 0.01, z0 - 0.01));
+  G.add(at(boxMesh(0.03, 0.08, D + 0.04, rail), x0 - 0.01, y0 + Hh - 0.01, 0)); G.add(at(boxMesh(0.03, 0.08, D + 0.04, rail), x1 + 0.01, y0 + Hh - 0.01, 0));
+  var kz = z1 - 0.45 - 0.33, K = new THREE.Group(); K.position.set(0, y0, kz); drumKitAcoustic(K); G.add(K);
+  // 鼓手左後方的腳輪機櫃（2023 影片 ①形態，尺寸 ④）：灰色鋼殼、正面朝後、通風孔
+  //   預設不畫（o.rack = false，12-08 深夜他指定「機櫃預設移除」）；要看 Bethel 原擺法時把 rack 改成 true
+  if (o.rack) {
+    var rx = 0.45, rz = kz - 0.55 - 0.47, rw = 0.56, rd = 0.56, rh = 0.72, cab = mat('#6c7072');
+    G.add(at(boxMesh(rw, rh - 0.08, rd, cab), rx, y0 + 0.08, rz));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { G.add(at(cyl(0.035, 0.035, 0.03, '#2a2a2a', 10), rx + s[0] * (rw / 2 - 0.06), y0 + 0.02, rz + s[1] * (rd / 2 - 0.06))); });
+    [0.25, 0.42, 0.6].forEach(function (h) { G.add(at(boxMesh(rw * 0.6, 0.03, 0.004, '#3a3d3f'), rx, y0 + h, rz - rd / 2 - 0.002)); });
+  }
+  // 座椅左側落地風扇（2023 影片 ①形態，尺寸 ④）：圓形扇罩朝鼓手
+  var fx = 0.3, fz = kz - 0.5, fan = cyl(0.17, 0.17, 0.12, '#1d1d1f', 20);
+  fan.rotation.z = Math.PI / 2; fan.rotation.y = -0.5; fan.position.set(fx, y0 + 0.24, fz); G.add(fan);
+  G.add(at(boxMesh(0.12, 0.08, 0.22, '#1d1d1f'), fx + 0.02, y0, fz));
+  return { top: y0 + Hh + 0.06, foot: [x0, x1, z0, z1], kitZ: z1 - 0.78 };
 }
 
 // 疊加層主函式：回傳 { group, info }
@@ -1634,11 +1814,11 @@ function buildDrumOverlay(opt, ctx) {
   var B = new THREE.Group(), cz = rear + o.D / 2;
   var cx = ctx.drum.x + (ctx.dx || 0);
   B.position.set(cx, sy, cz);
-  var r = opt === 'isopac' ? buildIsoPac(B, ctx.riserH) : opt === 'shield' ? buildShield(B, ctx.riserH) : buildAlu(B, ctx.riserH);
+  var r = opt === 'isopac' ? buildIsoPac(B, ctx.riserH) : opt === 'shield' ? buildShield(B, ctx.riserH) : opt === 'bethel' ? buildBethel(B, ctx.riserH) : buildAlu(B, ctx.riserH);
   G.add(B);
   var fx0 = cx + r.foot[0], fx1 = cx + r.foot[1], fz0 = cz + r.foot[2], fz1 = cz + r.foot[3];
   var box = new THREE.Box3(new THREE.Vector3(fx0, sy, fz0), new THREE.Vector3(fx1, sy + r.top, fz1));
-  var info = { opt: opt, label: o.label, open: !!o.open, cx: cx, dx: ctx.dx || 0, box: box, top: sy + r.top, W: fx1 - fx0, D: fz1 - fz0, rear: rear };
+  var info = { opt: opt, label: o.label, open: !!o.open, clear: !!o.clear, cx: cx, dx: ctx.dx || 0, box: box, top: sy + r.top, W: fx1 - fx0, D: fz1 - fz0, rear: rear };
   // 主平台：罩體前緣兩角是否在主平台內、離前緣多遠
   if (st && st.main) {
     var poly = st.main.map(function (p) { return [p[0] + st.x, p[1] + st.z]; });
@@ -2742,7 +2922,7 @@ var UI = (function () {
     if (!d) { el.innerHTML = ''; return; }
     function cm(v) { return Math.round(v * 100); }
     var L = [];
-    var top = d.open ? '屏頂' : '罩頂', body = d.open ? '鼓屏' : '罩體';
+    var top = d.open ? '屏頂' : d.clear ? '箱頂' : '罩頂', body = d.open ? '鼓屏' : d.clear ? '鼓箱' : '罩體';
     L.push('<b>' + d.label + '</b>：占地 ' + cm(d.W) + ' × ' + cm(d.D) + ' cm，' + top + '離主堂地板 ' + cm(d.top) + ' cm。');
     if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回現況就回來）。' + (d.dx > 0.005 ? body + '連鼓組往東（會眾看的右邊）移 ' + cm(d.dx) + ' cm，補進機櫃空出的位置。' : ''));
     if (d.inside === false) L.push('<span class="warn">' + body + '超出舞台主平台</span>（前緣到主平台邊 ' + cm(d.frontGap) + ' cm）。');
@@ -2752,7 +2932,7 @@ var UI = (function () {
     d.screens.forEach(function (s) {
       L.push(s.side + '幕（降下時）：' + (s.collide ? '<span class="warn">幕面落在' + body + '範圍內，降下會碰到' + body + '</span>；' : '') + '投影光被' + body + '擋住 ' + s.proj + '%；座位看幕被' + body + '遮住：' + s.seats.join('、') + '。');
     });
-    L.push(d.open ? '遮住比例以鼓屏外框（含墊高）算；鼓屏全是透明壓克力、沒有頂蓋，實際遮擋比數字少，但會反光。' : '遮住比例以罩體外框算；壓克力透明但會反光，吸音屏與頂蓋不透光。');
+    L.push(d.open ? '遮住比例以鼓屏外框（含墊高）算；鼓屏全是透明壓克力、沒有頂蓋，實際遮擋比數字少，但會反光。' : d.clear ? '遮住比例以鼓箱外框算；前面與兩側是透明板，頂蓋是一整片深色不透光板，後方開放，沒有吸音屏（照 2023 Bethel 現場影片），看得穿但每一面都會反光。座椅左側的風扇照 2023 影片擺；影片裡鼓手左後方台上還有一個機櫃，這裡預設不畫。Bethel 箱子的尺寸畫面量不出來，這裡的寬深高是提案值。' : '遮住比例以罩體外框算；壓克力透明但會反光，吸音屏與頂蓋不透光。');
     el.innerHTML = L.map(function (x) { return '<p>' + x + '</p>'; }).join('');
   };
   U.onMode = function () {
