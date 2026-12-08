@@ -1035,20 +1035,31 @@ function acousticPanels(items, frontZ) {
   }
   return { quads: quads, area: area, y: dark.y };
 }
-// 牆面吸音提案：朝會眾或喇叭的實牆，避開窗、門洞、控台檯面。s0、s1 是從牆段起點（seg 的 a 端）量的距離，toward 決定貼在哪一面
-// 主堂東、南、西三面大多是玻璃，能貼的實牆只有這幾段
+// 牆面吸音提案（2026-12-08 晚依反射路徑重排）：只留喇叭一次反射會打到座位、控台或傳回舞台的面，玻璃一律不貼
+// 牆段：s0、s1 是從牆段起點（seg 的 a 端）量的距離，toward 決定貼在哪一面
+// 柱面：face 為 N／S／W／E，s0、s1 從該面的西端（N、S 面）或北端（W、E 面）量
+// 9 月版的背牆兩片（被摺面造型吞掉）、兩凹室隔牆（東側蓋到木門）、樓梯間白牆（接不到一次反射）已移除，依據見 牆面吸音檢核-2026-12-08.md
 var AC_WALLS = [
-  { id: 'a_wS', s0: 0.1, s1: 4.2, y0: 1.2, y1: 3.4, toward: [9, 10] },       // 控台後方南牆（檯面 1.1 m 以上）
-  { id: 'a_wLN', s0: 1.5, s1: 2.6, y0: 0.9, y1: 3.3, toward: [4, 4] },       // 樓梯間白牆（避開玻璃拉門）
-  { id: 'a_wNWs', s0: 0.05, s1: 1.22, y0: 0.9, y1: 3.4, toward: [6, 0.6] },  // 西側凹室隔牆（side fill 旁）
-  { id: 'a_wNEs', s0: 0.05, s1: 1.22, y0: 0.9, y1: 3.4, toward: [21, 0.6] }, // 東側凹室隔牆
-  { id: 'a_wNS', s0: 0.8, s1: 2.05, y0: 0.8, y1: 3.4, toward: [13, 5] },     // 舞台背牆：西側尖柱與木格柵之間
-  { id: 'a_wNS', s0: 8.45, s1: 9.7, y0: 0.8, y1: 3.4, toward: [13, 5] }      // 舞台背牆：木格柵與東側尖柱之間
+  { id: 'a_wS', s0: 0.0, s1: 3.0, y0: 0.9, y1: 3.4, toward: [9, 10] },     // 控台正後方南牆 x 7.30–10.30（西端書櫃那段不貼）
+  { id: 'a_cB', face: 'N', s0: 0.0, s1: 0.95, y0: 0.3, y1: 2.3 },          // 電視柱北面：時鐘以下；東緣 0.2 m 留給滅火器標示與電線（影片 23 秒）
+  { id: 'a_nur3', s0: 0.05, s1: 1.1, y0: 0.9, y1: 1.3, toward: [9, 11] },  // 親子室東側黃牆：開關排（約 1.3–1.85 m）以下，木箱與椅子以上（影片 26 秒）
+  { id: 'a_nur3', s0: 0.05, s1: 1.1, y0: 1.85, y1: 3.4, toward: [9, 11] }, // 親子室東側黃牆：開關排以上
+  { id: 'a_cE', face: 'W', s0: 0.15, s1: 1.31, y0: 0.3, y1: 3.4 }          // 東側柱西面：北緣 0.15 m 留給紅色標示（影片 52、55 秒）
 ];
 function acousticWalls(items) {
   var out = [], area = 0;
   AC_WALLS.forEach(function (w) {
     var it = items.find(function (i) { return i.id === w.id; }); if (!it) return;
+    if (w.face) {
+      var fl = w.s1 - w.s0, x0 = it.x - it.w / 2, x1 = it.x + it.w / 2, z0 = it.z - it.d / 2, z1 = it.z + it.d / 2, ns = w.face === 'N' || w.face === 'S';
+      if (fl <= 0) return;
+      out.push({
+        x: ns ? x0 + w.s0 + fl / 2 : (w.face === 'W' ? x0 - 0.03 : x1 + 0.03),
+        z: ns ? (w.face === 'N' ? z0 - 0.03 : z1 + 0.03) : z0 + w.s0 + fl / 2,
+        y0: w.y0, h: w.y1 - w.y0, len: fl, rot: ns ? 0 : 90
+      });
+      area += fl * (w.y1 - w.y0); return;
+    }
     var r = (it.rot || 0) * D2R, ux = Math.cos(r), uz = -Math.sin(r), nx = Math.sin(r), nz = Math.cos(r);
     var sx = it.x - ux * it.w / 2, sz = it.z - uz * it.w / 2, s1 = Math.min(w.s1, it.w), len = s1 - w.s0;
     if (len <= 0) return;
