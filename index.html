@@ -1470,12 +1470,12 @@ function exportGLB(root) {
 // 鋁擠型自製罩：韓吉 2025 口述「骨架加輪子、壓克力板」（③）；以下尺寸全是提案值 ④
 // 鼓屏（2026-12-08 加，對應 drum-plan-2027 方案乙「鼓屏＋墊高」）：開頂、無後牆、無吸音屏。
 //   面板沿用上面 IsoPac 同款 24"W × 66"H、¼" 壓克力（面板規格 ①）；5 片（前 3、兩側各 1 片外張 20°）與墊高 2.3 × 2.0 m 是提案值 ④
-//   有罩或屏的方案（IsoPac、鋁擠、鼓屏）都把舞台機櫃（p_rack）從畫面移除（他 12-08 指定）；只有鼓屏另把鼓屏連鼓組東移，東緣補到機櫃原本的東緣（他 12-08 指定）
+//   有罩或屏的方案（IsoPac、鋁擠、鼓屏）都把舞台機櫃（p_rack）從畫面移除（他 12-08 指定），罩體連鼓組東移、東緣補到機櫃原本的東緣（12-08 先鼓屏、後他說「都要移」），東緣補到機櫃原本的東緣（他 12-08 指定）
 
 var IN = 0.0254;
 var DRUM_OPT = {
-  isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 84 * IN, D: 108 * IN, H: 78 * IN, hide: ['rack'] },
-  alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2, hide: ['rack'] },
+  isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 84 * IN, D: 108 * IN, H: 78 * IN, hide: ['rack'], shiftIntoHidden: true },
+  alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2, hide: ['rack'], shiftIntoHidden: true },
   shield: { label: '鼓屏（開頂壓克力）＋墊高，移除機櫃', W: 2.3, D: 2.0, H: 66 * IN, open: true, hide: ['rack'], shiftIntoHidden: true }
 };
 
@@ -2135,17 +2135,20 @@ var App = (function () {
     drumInfo = null; drumHideIds = [];
     var d = drumItem();
     if (A.drumOpt === 'now' || !d) { hook('onDrum', null); return; }
-    // 鼓屏方案：站在舞台上的機櫃一起從畫面移除（只藏不刪，存檔不動；切回其他方案就回來）
-    var o = DRUM_OPT[A.drumOpt] || {}, hideTypes = o.hide || [], removed = [], ids = [d.id], dx = 0;
+    // 有罩或屏的方案：站在舞台上的機櫃一起從畫面移除（只藏不刪，存檔不動；切回現況就回來）
+    var o = DRUM_OPT[A.drumOpt] || {}, hideTypes = o.hide || [], removed = [], ids = [d.id], dx = 0, rackE = null;
     A.state.items.forEach(function (it) {
       if (hideTypes.indexOf(it.type) >= 0 && (it.y || 0) > 0.2) {
         ids.push(it.id); removed.push(it.name || it.id);
-        // 鼓組在機櫃西側 2 m 內：鼓屏連鼓組東移，東緣補到機櫃原本的東緣（12-08 他指定「鼓組都右移」，右＝會眾看的東）
+        // 鼓組在機櫃西側 2 m 內：罩體連鼓組東移，東緣補到機櫃原本的東緣（12-08 他指定「鼓組都右移」「都要移」，右＝會眾看的東）
         var bx = itemBox(it);
-        if (o.shiftIntoHidden && !bx.isEmpty() && bx.min.x > d.x && bx.min.x - d.x < 2) dx = Math.max(dx, bx.max.x - (d.x + o.W / 2));
+        if (o.shiftIntoHidden && !bx.isEmpty() && bx.min.x > d.x && bx.min.x - d.x < 2) rackE = Math.max(rackE == null ? -1e9 : rackE, bx.max.x);
       }
     });
-    var r = buildDrumOverlay(A.drumOpt, { drum: d, stage: A.stageItem(), riserH: A.drumRiser, dx: dx });
+    var ctx = { drum: d, stage: A.stageItem(), riserH: A.drumRiser, dx: 0 };
+    var r = buildDrumOverlay(A.drumOpt, ctx);
+    // 各方案實際占地寬不同（IsoPac 外框比標稱寬多 12 cm），先照原位建一次讀東緣，再算位移重建
+    if (rackE != null) { dx = rackE - r.info.box.max.x; if (dx > 0.005) { ctx.dx = dx; r = buildDrumOverlay(A.drumOpt, ctx); } }
     drumG = r.group; drumInfo = r.info; drumHideIds = ids; drumInfo.removed = removed;
     var box = drumInfo.box, hits = [], shrink = box.clone().expandByScalar(-0.01);
     var scrE = A.itemById('v_scrR'), scrW = A.itemById('v_scrL'), prjE = A.itemById('v_prjR'), prjW = A.itemById('v_prjL');
@@ -2741,7 +2744,7 @@ var UI = (function () {
     var L = [];
     var top = d.open ? '屏頂' : '罩頂', body = d.open ? '鼓屏' : '罩體';
     L.push('<b>' + d.label + '</b>：占地 ' + cm(d.W) + ' × ' + cm(d.D) + ' cm，' + top + '離主堂地板 ' + cm(d.top) + ' cm。');
-    if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回現況就回來）。' + (d.dx > 0.005 ? '鼓屏連鼓組往東（會眾看的右邊）移 ' + cm(d.dx) + ' cm，補進機櫃空出的位置。' : ''));
+    if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回現況就回來）。' + (d.dx > 0.005 ? body + '連鼓組往東（會眾看的右邊）移 ' + cm(d.dx) + ' cm，補進機櫃空出的位置。' : ''));
     if (d.inside === false) L.push('<span class="warn">' + body + '超出舞台主平台</span>（前緣到主平台邊 ' + cm(d.frontGap) + ' cm）。');
     else if (d.frontGap != null) L.push(body + '前緣到主平台前緣剩 ' + cm(d.frontGap) + ' cm。');
     if (d.ceilGap != null) L.push(top + '到弧形白天花 ' + cm(d.ceilGap) + ' cm。');
