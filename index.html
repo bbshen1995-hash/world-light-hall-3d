@@ -385,7 +385,7 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
 
   <section class="block">
     <h2>鼓區方案</h2>
-    <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆。鼓屏方案會把台上機櫃從畫面移除，切回其他方案就回來">方案
+    <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆。有罩或屏的方案都會把台上機櫃從畫面移除，切回現況就回來">方案
       <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option><option value="shield">未來：鼓屏（開頂）＋墊高，移除機櫃</option></select></label>
     <label class="fld" title="鼓台墊高。鋁擠型的底座本身含輪子，最低 20 cm">墊高
       <select id="optRiser"><option value="0">不墊</option><option value="0.2" selected>20 cm</option><option value="0.3">30 cm</option><option value="0.4">40 cm</option></select></label>
@@ -1470,12 +1470,12 @@ function exportGLB(root) {
 // 鋁擠型自製罩：韓吉 2025 口述「骨架加輪子、壓克力板」（③）；以下尺寸全是提案值 ④
 // 鼓屏（2026-12-08 加，對應 drum-plan-2027 方案乙「鼓屏＋墊高」）：開頂、無後牆、無吸音屏。
 //   面板沿用上面 IsoPac 同款 24"W × 66"H、¼" 壓克力（面板規格 ①）；5 片（前 3、兩側各 1 片外張 20°）與墊高 2.3 × 2.0 m 是提案值 ④
-//   選這個方案時，舞台機櫃（p_rack）一起從畫面移除，鼓屏連鼓組東移，東緣補到機櫃原本的東緣（他 12-08 指定）
+//   有罩或屏的方案（IsoPac、鋁擠、鼓屏）都把舞台機櫃（p_rack）從畫面移除（他 12-08 指定）；只有鼓屏另把鼓屏連鼓組東移，東緣補到機櫃原本的東緣（他 12-08 指定）
 
 var IN = 0.0254;
 var DRUM_OPT = {
-  isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 84 * IN, D: 108 * IN, H: 78 * IN },
-  alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2 },
+  isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 84 * IN, D: 108 * IN, H: 78 * IN, hide: ['rack'] },
+  alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2, hide: ['rack'] },
   shield: { label: '鼓屏（開頂壓克力）＋墊高，移除機櫃', W: 2.3, D: 2.0, H: 66 * IN, open: true, hide: ['rack'], shiftIntoHidden: true }
 };
 
@@ -2741,7 +2741,7 @@ var UI = (function () {
     var L = [];
     var top = d.open ? '屏頂' : '罩頂', body = d.open ? '鼓屏' : '罩體';
     L.push('<b>' + d.label + '</b>：占地 ' + cm(d.W) + ' × ' + cm(d.D) + ' cm，' + top + '離主堂地板 ' + cm(d.top) + ' cm。');
-    if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回其他方案就回來）。' + (d.dx > 0.005 ? '鼓屏連鼓組往東（會眾看的右邊）移 ' + cm(d.dx) + ' cm，補進機櫃空出的位置。' : ''));
+    if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回現況就回來）。' + (d.dx > 0.005 ? '鼓屏連鼓組往東（會眾看的右邊）移 ' + cm(d.dx) + ' cm，補進機櫃空出的位置。' : ''));
     if (d.inside === false) L.push('<span class="warn">' + body + '超出舞台主平台</span>（前緣到主平台邊 ' + cm(d.frontGap) + ' cm）。');
     else if (d.frontGap != null) L.push(body + '前緣到主平台前緣剩 ' + cm(d.frontGap) + ' cm。');
     if (d.ceilGap != null) L.push(top + '到弧形白天花 ' + cm(d.ceilGap) + ' cm。');
