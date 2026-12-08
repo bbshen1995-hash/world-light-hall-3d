@@ -314,6 +314,7 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
   <div class="actions">
     <button id="btnUndo" title="Ctrl/⌘+Z">復原</button>
     <button id="btnRedo" title="Ctrl/⌘+Shift+Z">重做</button>
+    <button id="btnResetAll" class="warn" title="配置、圖層、視角、渲染全部回到預設">全部重設</button>
     <span class="sep"></span>
     <select id="layoutSel" title="已存的配置"></select>
     <button id="btnSaveAs">另存配置</button>
@@ -569,10 +570,10 @@ function buildArch(P) {
   add({ id: 'a_stage', type: 'stage', name: '舞台（六角形，外緣含前階）', x: +cx.toFixed(3), z: +cz.toFixed(3), pts: sp.map(sRel), main: sMain.map(sRel), backEdge: 3, noStep: [2, 3, 4], h: P.sh, stepH: P.stepH, stepW: P.stepW, src: 'map', note: '斜前緣的前階：東側到靠前 66%（影片量），西側到靠前 60%（照片量）。2026-12-08 影片數磚與 Gemini 盲核：前緣接地 z、東南角、東尖角、東斜邊方向都在 2 cm 內；西前角依三次標點西移 0.13 m，前緣長 7.61 m（三次共用同一組對位，待捲尺）；主平台高 0.455，影片範圍 0.436 到 0.46；前階踏面 0.33，盲核標點給 0.41，待捲尺' });
   // 照片 3（中央走道正拍）：十字架在正中央，木格柵牆寬約 6.3 m。兩側是白色摺面造型（2026-12-08 影片逐格確認沒有柱子）
   // 2026-12-08：610 格把木紋牆東緣定在 x 16.83（原 16.44），整組（木紋牆、十字架、投影幕）東移 0.39；西緣只有斜看的 88 格，方向一致但不準
-  add({ id: 'a_wood', type: 'woodwall', name: '舞台木格柵背牆', x: m(14.1), z: m(1.27) + 0.06, w: m(6.3), h: Hg, src: 'est', note: '寬度由照片 3 以舞台前緣 7.7 m 換算；東緣位置 2026-12-08 影片 61 秒定（x 16.83），整組東移 0.39。正面看分三段：中間深色、兩側各約 1 m 淺色直條' });
+  add({ id: 'a_wood', type: 'woodwall', name: '舞台木格柵背牆', x: m(14.1), z: m(1.27) + 0.06, w: m(6.3), h: Hg, center: 2.65, centerOut: 0.03, src: 'est', note: '寬度由照片 3 以舞台前緣 7.7 m 換算；東緣位置 2026-12-08 影片 61 秒定（x 16.83），整組東移 0.39。分三段：中間深灰褐色橫向波浪浮雕、往前凸一層板厚；兩翼棕色橫條木，各約 1.75（取投影幕槽寬，Gemini 盲核 D1：幕槽就在兩翼正上方）；中段 2.65 是推的' });
   add({ id: 'a_cross', type: 'cross', name: '十字架', x: m(14.1), z: m(1.27) + 0.16, w: 1.45, h: 2.64, y: 0.99, src: 'est', note: '照片 1、3 量得下緣約 1.0、上緣約 3.6、橫桿約 2.75 m（2026-09-12）' });
-  var RELIEF = { type: 'relief', z: m(1.27) + 0.08, w: 1.75, d: 0.3, h: Hg, va: 0.51, cb: 1.2, dA: 0.14, dB: 0.06, vdrop: 0.15, vout: 0.54, px: 1.16, pz: 3.2, color: '#f4f2ec', src: 'vid',
-    note: '沒有柱子。牆面段是三片摺板（凹凸板材），黑線以上折成往下垂的楔形，在牆邊的輪廓是尖端朝下的倒三角，尖端伸向觀眾。寬 1.75（東側 610 格量 1.77）；V 點離木紋牆 0.51、低於吊頂 0.15、凸出 0.54；尖端離牆 3.2（2.9 到 3.4）。摺線 B 位置與牆面凸出量是估的' };
+  var RELIEF = { type: 'relief', z: m(1.27) + 0.08, w: 1.75, d: 0.6, h: Hg, prof: [[0, 0], [0.49, 0.35], [0.93, 0.55], [1.41, 0.35], [1.75, 0]], taper: 0.75, vdrop: 0.15, px: 0.93, pz: 3.2, color: '#f4f2ec', src: 'vid',
+    note: '沒有柱子。牆面 4 片縱向梯形、中間稜線最凸（像船頭），往下微收；腰部以上 4 片三角形共用一個尖端，從腰部斜上吊頂、尖端朝觀眾（Gemini 盲核 D1 與主線一致）。寬 1.75（610 格量 1.77）；第一條摺線離木紋牆 0.49（主線 0.51）；凸出量、腰部低於吊頂 0.15、尖端離牆 3.2 是估的。西側 Gemini 看到半邊造型加一座直角白色牆柱，待他確認，暫畫成與東側對稱' };
   add(Object.assign({ id: 'a_relW', name: '舞台西側白色摺面造型', x: m(14.1) - m(3.15), side: -1 }, RELIEF));
   add(Object.assign({ id: 'a_relE', name: '舞台東側白色摺面造型', x: m(14.1) + m(3.15), side: 1 }, RELIEF));
 
@@ -581,11 +582,11 @@ function buildArch(P) {
   seg('a_gS', '南側窗（東段）', N(150, 822), N(600, 822), { type: 'glass', h: Hg });
   seg('a_wS', '南牆（控台與親子室段）', N(652, 810), [0, m(12.84)], {});
   seg('a_gE', '東側落地窗與花園門', N(120, 1334), N(120, 822), { type: 'glass', h: Hg, door: true, doorAt: m(0.9) });
-  // 東側凹室北牆：木門段在 z = 0；櫃子嵌在牆裡，後方的牆退到櫃背 z = −0.71（櫃深 0.62 加半牆厚）
-  var xCabW = m(20.7), xE = N(120, 1334)[0], zBk = -0.71;
-  seg('a_wNE', '北牆（東側凹室，木門段）', N(291, 1334), [xCabW, 0], {});
+  // 東側凹室北牆：整面是儲藏櫃，從凹室西牆做到東牆；後方的牆退到櫃背 z = −0.71（櫃深 0.62 加半牆厚）
+  // 2026-12-08 影片 68.5、69.5、90、91 秒與 Gemini 盲核 D2：木門在凹室西牆（南北向），不在北牆
+  var xW0 = N(291, 1334)[0], xCabW = xW0 + 0.09, xE = N(120, 1334)[0], zBk = -0.71;
   seg('a_wNE2', '北牆（東側凹室，櫃子後方）', [xCabW - 0.09, zBk], [xE + 0.09, zBk], { src: 'est' });
-  seg('a_wNE3', '櫃子西端側牆', [xCabW - 0.09, 0], [xCabW - 0.09, zBk], { src: 'est' });
+  seg('a_wNE3', '凹室西牆（櫃子西端）', [xCabW - 0.09, 0], [xCabW - 0.09, zBk], { src: 'est' });
   seg('a_wNE4', '櫃子東端側牆（接東牆）', [xE, 0], [xE, zBk], { src: 'est' });
   seg('a_wNEs', '東側凹室隔牆', N(291, 1334), N(291, 1282), {});
   seg('a_wNS', '舞台背牆', N(738, 1282), N(291, 1282), {});
@@ -614,8 +615,8 @@ function buildArch(P) {
   // 東側凹室：木門、儲藏櫃
   // 2026-09-12 驗證（match/cab_check.py）：櫃面與地圖北緣齊平（z = 0），櫃子嵌在牆裡往北 0.62 m；照片 3 以 z = 0 算櫃子右端 x 23.54，正好接東牆
   // 木門鉸鏈在東側門框、往東開，打開時門片貼在第一段拉門前面（影片 91、89.5 秒），所以門片擋住的後方與上方仍是櫃體（2026-09-12 現場指正）
-  add({ id: 'a_dCorr', type: 'door', name: '往後走道木門（鉸鏈在東側，往東開）', x: m(20.35), z: 0.04, w: 0.9, h: 1.95, hinge: 'E', src: 'est', note: '門西框離隔牆轉角約 0.44 m（影片 91 秒以門洞淨寬 0.8 m 為尺；92.5 秒估 0.35–0.5 m）；門洞上方是白牆，沒有上櫃' });
-  add({ id: 'a_cab', type: 'cabinet', name: '北牆儲藏櫃（下層 3 片落地拉門、上櫃 6 門）', x: m(22.2), z: -0.31, w: m(2.8), d: 0.62, h: 2.67, doors: 3, upper: 0.74, color: '#f6f5f1', src: 'est', note: '西端就是木門東框（x≈20.8，±0.15）、東端接東牆；木門打開時會擋住第一段拉門。櫃頂約 2.67 m、上下櫃分界約 1.93 m（照片 3 扣掉牆邊偏高 0.16）；深度 0.62 是估的，請量' });
+  add({ id: 'a_dCorr', type: 'door', name: '往後走道木門（凹室西牆，鉸鏈在北側，往東開進凹室）', x: +(xW0 + 0.08).toFixed(3), z: +(N(291, 1282)[1] - 0.44 - 0.45).toFixed(3), rot: 90, w: 0.9, h: 1.95, hinge: 'E', src: 'vid', note: '門開在凹室西牆，門後是貼著舞台背牆背面往西的走廊（影片 91 秒）。門南框離舞台背牆轉角約 0.44 m（91 秒以門洞淨寬 0.8 m 為尺；92.5 秒估 0.35–0.5 m）；北框緊貼儲藏櫃西端，打開時擋住第一片拉門（68.5、69.5 秒）' });
+  add({ id: 'a_cab', type: 'cabinet', name: '北牆儲藏櫃（下層 3 片落地拉門、上櫃 8 門）', x: +((xCabW + xE) / 2).toFixed(3), z: -0.31, w: +(xE - xCabW).toFixed(3), d: 0.62, h: 2.67, doors: 3, upper: 0.74, upperN: 8, color: '#f6f5f1', src: 'est', note: '從凹室西牆做到東牆（2026-12-08 影片 68.5–70.5 秒，上櫃數到 8 扇）；木門打開時會擋住第一段拉門。櫃頂約 2.67 m、上下櫃分界約 1.93 m（照片 3 扣掉牆邊偏高 0.16）；深度 0.62 是估的，請量' });
 
   // 控台區（寬、深為實測）
   var b0 = N(774, 862), b1 = N(652, 810);
@@ -672,36 +673,36 @@ function buildDefaultItems(P) {
   add({ id: 'p_fohL', type: 'speaker', g: 'audio', name: 'FOH 西（立在 Sub 上）', model: 'JBL VRX932LAP', role: 'FOH', x: m(7.70), z: m(2.57), y: 2.27, w: 0.597, h: 0.349, d: 0.444, mount: 'pole', poleFrom: sh + 0.508, rot: 12, src: 'est', note: '每邊一顆；往中央內收約 12°，箱底離地約 2.27 m（±0.1）' });
   add({ id: 'p_fohR', type: 'speaker', g: 'audio', name: 'FOH 東（立在 Sub 上）', model: 'JBL VRX932LAP', role: 'FOH', x: m(19.92), z: m(2.40), y: 2.35, w: 0.597, h: 0.349, d: 0.444, mount: 'pole', poleFrom: sh + 0.508, rot: -12, src: 'est', note: '每邊一顆；往中央內收約 12°，箱底離地約 2.35 m（±0.1）' });
   // Front fill：TL-1201 橫躺在主平台前緣當 wedge 用（照片 3、影片 63.5 秒），面板朝會眾上仰
-  add({ id: 'p_ffL', type: 'speaker', g: 'audio', name: 'Front fill 西（橫躺，面板上仰）', model: 'Turbosound TL-1201', role: 'FF', x: m(10.65), z: m(4.12), y: sh, w: 0.55, h: 0.395, d: 0.383, mount: 'floor', rot: 0, tilt: -35, src: 'est', note: '就是 WING Matrix 的 MX4 MID（2026-09-12 現場確認），7/17 校正 delay 43.2 ms；上仰角是目測 30–45°，請現場量' });
-  add({ id: 'p_ffR', type: 'speaker', g: 'audio', name: 'Front fill 東（橫躺，面板上仰）', model: 'Turbosound TL-1201', role: 'FF', x: m(16.85), z: m(4.12), y: sh, w: 0.55, h: 0.395, d: 0.383, mount: 'floor', rot: 0, tilt: -35, src: 'est', note: '就是 WING Matrix 的 MX4 MID（2026-09-12 現場確認），7/17 校正 delay 43.2 ms；上仰角是目測 30–45°，請現場量' });
+  add({ id: 'p_ffL', type: 'speaker', g: 'audio', name: 'Front fill 西（台口 wedge，面板上仰）', model: 'Turbosound TL-1201', role: 'FF', x: 9.92, z: 4.17, y: sh, w: 0.55, h: 0.395, d: 0.383, mount: 'floor', rot: 0, tilt: -35, src: 'vid', note: '就是 WING Matrix 的 MX4 MID（2026-09-12 現場確認），7/17 校正 delay 43.2 ms。位置：g0088 量得前緣貼主平台前緣、南北 z 4.0–4.42，x 單一視角 ±0.3。影片裡外觀是灰藍色 wedge；上仰角目測 30–45°，請現場量' });
+  add({ id: 'p_ffR', type: 'speaker', g: 'audio', name: 'Front fill 東（台口 wedge，面板上仰）', model: 'Turbosound TL-1201', role: 'FF', x: 16.56, z: 4.16, y: sh, w: 0.55, h: 0.395, d: 0.383, mount: 'floor', rot: 0, tilt: -35, src: 'vid', note: '就是 WING Matrix 的 MX4 MID（2026-09-12 現場確認），7/17 校正 delay 43.2 ms。位置：g0610 量右緣 x 16.81、g0088 量南北 z 3.96–4.36，兩格交會。上仰角目測，請現場量' });
   // Side fill：TL-1201 直放，用吊桿吊在天花板下、面板朝南略俯（照片 3、影片 7.2、68.5、69.5 秒）；高度以吊桿上緣到天花板 3.6 m 換算
   add({ id: 'p_sideW', type: 'speaker', g: 'audio', name: 'Side fill 西（交誼廳玻璃上方，吊掛）', model: 'Turbosound TL-1201', role: 'SIDE', x: 4.56, z: 0.30, y: 2.75, w: 0.395, h: 0.55, d: 0.383, mount: 'hang', rod: 0.30, rot: 0, tilt: 15, src: 'est', note: '平面位置由照片 3 與影片 7.2 秒兩條視線交會；俯角目測' });
   add({ id: 'p_sideE', type: 'speaker', g: 'audio', name: 'Side fill 東（吊在儲藏櫃頂正上方）', model: 'Turbosound TL-1201', role: 'SIDE', x: m(22.0), z: -0.30, y: 2.92, w: 0.395, h: 0.55, d: 0.383, mount: 'hang', rod: 0.13, rot: 0, tilt: 15, src: 'est', note: '照片 3 單一視線；前後位置依影片 69.5 秒下緣貼著櫃頂線，判定吊在櫃頂正上方（z≈−0.3，±0.3）；俯角目測' });
   // 舊版在座位區上空放過兩顆「MID」推測喇叭（只憑 7/17 校正有 MX4 MID 一組），照片 3、4 拍到整片座位區天花板都沒有喇叭，v7 刪除
-  add({ id: 'p_x32', type: 'console', g: 'audio', name: 'X-32（IEM 用，位置待確認）', model: 'Behringer X32', x: m(9.3), z: m(3.5), y: sh, w: 0.9, d: 0.6, h: 0.2, rot: 180, src: 'guess' });
-  add({ id: 'p_rack', type: 'rack', g: 'audio', name: '舞台機櫃', x: m(18.3), z: m(2.0), y: sh, w: 0.6, d: 0.6, h: 1.0, src: 'est' });
+  add({ id: 'p_x32', type: 'console', g: 'audio', name: 'X-32（IEM 用，直接放台面，操作者在西側）', model: 'Behringer X32', x: 9.07, z: 2.75, y: sh, w: 0.9, d: 0.6, h: 0.2, rot: -90, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 看到控台直接放在西畫架東側台面，長邊南北向、推桿朝西；前緣南北 z 2.21–3.29' });
+  add({ id: 'p_rack', type: 'rack', g: 'audio', name: '舞台機櫃（有輪，緊貼東 Sub 西側）', x: 18.83, z: 2.59, y: sh, w: 0.56, d: 0.6, h: 1.03, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量前緣 x 18.56–19.10、z 2.85–2.93；高度以東 Sub 箱高比例換算約 1.03（含輪）；深 0.6 是假設' });
   add({ id: 'p_wing', type: 'console', g: 'audio', name: 'WING 控台', model: 'Behringer WING', x: m(9.07), z: m(12.45), y: 0.12 + 0.75, w: 0.9, d: 0.6, h: 0.2, rot: 180, src: 'guess' });
   add({ id: 'p_desk', type: 'box', g: 'furn', name: '控台內側工作桌', x: m(9.07), z: m(12.5), y: 0.12, w: 2.9, d: 0.6, h: 0.75, color: '#efece4', src: 'est' });
   add({ id: 'f_dock', type: 'box', g: 'furn', name: '掃地機器人基座', x: m(10.98), z: m(11.84), w: 0.35, d: 0.42, h: 0.45, color: '#f4f4f2', src: 'map', note: '地圖上的基座圖示位置；照片 2 在控台東端' });
 
   // 投影與視訊
-  add({ id: 'v_scrL', type: 'screen', g: 'av', name: '投影幕 西（電動）', x: m(12.15), z: m(1.55), y: 2.01, w: 2.3, h: 1.44, down: true, src: 'est', note: '照片 1、2：降下時在十字架西側。2026-12-08 暫定 2.3 × 1.44 m：兩側摺面造型緊貼木紋牆，十字架邊到牆緣只有約 2.35 m，原估 3.2 m 會蓋到造型；頂緣維持 3.45。待量' });
-  add({ id: 'v_scrR', type: 'screen', g: 'av', name: '投影幕 東（電動）', x: m(16.05), z: m(1.55), y: 2.01, w: 2.3, h: 1.44, down: false, src: 'est', note: '這片曾有降不下來的狀況' });
+  add({ id: 'v_scrL', type: 'screen', g: 'av', name: '投影幕 西（電動）', x: m(11.846), z: m(1.55), y: 2.48, w: 1.6, h: 1.0, down: true, src: 'est', note: '照片 1、2：降下時在十字架西側。2026-12-08 暫定 1.6 × 1.0 m，置中在木紋牆西翼上方：影片與 Gemini 盲核 D1 都看到幕收在兩翼正上方吊頂裡的黑色槽內，槽寬約 1.75 m；原估 3.2 m 會蓋到兩側造型。待量' });
+  add({ id: 'v_scrR', type: 'screen', g: 'av', name: '投影幕 東（電動）', x: m(16.352), z: m(1.55), y: 2.48, w: 1.6, h: 1.0, down: false, src: 'est', note: '這片曾有降不下來的狀況' });
   add({ id: 'v_prjL', type: 'projector', g: 'av', name: '投影機 西', x: m(10.85), z: m(6.4), y: P.Hd - 0.62, rot: 180, src: 'est' });
   add({ id: 'v_prjR', type: 'projector', g: 'av', name: '投影機 東（型號未知）', x: m(16.55), z: m(6.4), y: P.Hd - 0.62, rot: 180, src: 'est' });
   add({ id: 'v_tv', type: 'tv', g: 'av', name: '提詞電視 TCL 79P725（吊桿）', x: m(13.8), z: m(12.25), y: 1.8, w: 1.77, h: 1.02, d: 0.08, rot: 180, hangTo: P.Hg, src: 'est', note: '照片 4：從天花板吊桿垂下，掛在南側窗前' });
 
   // 舞台樂器
-  add({ id: 'i_drum', type: 'drums', g: 'inst', name: '電子鼓', x: m(16.4), z: m(2.3), y: sh, src: 'est' });
-  add({ id: 'i_key', type: 'keyboard', g: 'inst', name: '鍵盤', x: m(10.5), z: m(2.7), y: sh, rot: 15, src: 'est' });
-  add({ id: 'i_ms1', type: 'musicstand', g: 'inst', name: '譜架', x: m(11.4), z: m(2.9), y: sh, src: 'est' });
+  add({ id: 'i_drum', type: 'drums', g: 'inst', name: '電子鼓', x: 17.40, z: 2.88, y: sh, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量大鼓踏板座 (17.29, 3.27)、鼓架前柱 (17.62, 3.48) 與 (18.25, 2.80)、地墊前緣 z 3.6–3.7（沿主平台斜邊）；原點是地墊中心；z 由 2.95 北移到 2.88，讓地墊東南角不超出主平台斜邊' });
+  add({ id: 'i_key', type: 'keyboard', g: 'inst', name: '鍵盤（樂手坐東面西）', x: 9.79, z: 3.02, y: sh, rot: -90, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 量兩端 z 2.39 與 3.66（長 1.27）、X 架中心 x 9.79；高腳椅在東側，所以琴鍵朝東。長軸方向是單一視角，可能偏 ±25°' });
+  add({ id: 'i_ms1', type: 'musicstand', g: 'inst', name: '譜架（鍵盤南側）', x: 10.22, z: 3.62, y: sh, src: 'vid', note: '影片當天位置（g0088），每次聚會會動；x ±0.3' });
   add({ id: 'i_ms2', type: 'musicstand', g: 'inst', name: '譜架', x: m(13.1), z: m(2.4), y: sh, src: 'est' });
   add({ id: 'i_ms3', type: 'musicstand', g: 'inst', name: '譜架', x: m(14.7), z: m(2.3), y: sh, src: 'est' });
-  add({ id: 'i_mic1', type: 'micstand', g: 'inst', name: '麥克風架', x: m(12.3), z: m(3.5), y: sh, src: 'est' });
-  add({ id: 'i_mic2', type: 'micstand', g: 'inst', name: '麥克風架', x: m(13.8), z: m(3.6), y: sh, src: 'est' });
+  add({ id: 'i_mic1', type: 'micstand', g: 'inst', name: '麥克風架', x: 12.71, z: 4.13, y: sh, src: 'vid', note: '影片當天位置（g0088），每次聚會會動；x ±0.5' });
+  add({ id: 'i_mic2', type: 'micstand', g: 'inst', name: '麥克風架（有吊臂）', x: 13.36, z: 3.12, y: sh, src: 'vid', note: '影片當天位置（g0088），每次聚會會動；x ±0.5' });
   add({ id: 'i_mic3', type: 'micstand', g: 'inst', name: '麥克風架', x: m(15.3), z: m(3.3), y: sh, src: 'est' });
-  add({ id: 'i_easel1', type: 'easel', g: 'inst', name: '畫架（油畫，東）', x: m(17.7), z: m(3.4), y: sh, src: 'est' });
-  add({ id: 'i_easel2', type: 'easel', g: 'inst', name: '畫架（油畫，西）', x: m(8.8), z: m(3.3), y: sh, src: 'est' });
+  add({ id: 'i_easel1', type: 'easel', g: 'inst', name: '畫架（油畫，東，在鼓正前方）', x: 17.15, z: 3.90, y: sh, rot: -15, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量兩前腳 (16.92, 3.84)、(17.39, 3.97)' });
+  add({ id: 'i_easel2', type: 'easel', g: 'inst', name: '畫架（油畫，西，在西 Sub 南側）', x: 7.73, z: 2.93, y: sh, rot: 12, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 量兩腳 (7.95, 2.89)、(7.52, 2.98)，x 單一視角 ±0.3' });
   add({ id: 'm_person', type: 'person', g: 'misc', name: '比例人 170 cm', x: m(13.6), z: m(3.0), y: sh, h: 1.7, color: '#6d7f8c' });
 
   // 家具雜項
@@ -818,23 +819,22 @@ BUILD.column = function (it, G) {
   G.add(new THREE.Mesh(cone, mat(c, { side: THREE.DoubleSide })));
 };
 
-// 白色摺面造型：牆面三片摺板＋吊頂下垂楔形（2026-12-08 影片 58–61、88、92 秒）
-// 原點在木紋牆外緣、牆面上；side 1 往東延伸、-1 往西。局部 z 往觀眾。
-// 摺線 A 從底部凸出 dA 漸增到頂部 vz，頂點 V 比吊頂低 vdrop；楔形尖端 T 在吊頂面、離牆 pz。
+// 白色摺面造型（2026-12-08 影片 58–63、88、92 秒＋Gemini 盲核 D1）：牆面 4 片縱向梯形，中間稜線最凸；
+// 腰部以上是 4 片三角形共用一個尖端，從腰部往上斜到吊頂、尖端朝觀眾。沒有落地柱子。
+// 原點在木紋牆外緣、牆面上；side 1 往東延伸、-1 往西；局部 z 往觀眾。
+// prof：[[離木紋牆, 腰部凸出量], ...]，首尾凸出 0；底部凸出量乘 taper；腰部比吊頂低 vdrop；尖端在吊頂面 (px, pz)。
 BUILD.relief = function (it, G) {
-  var s = it.side || 1, w = it.w, H = it.h;
-  var a = it.va, b = it.cb, dA = it.dA, dB = it.dB, vy = H - it.vdrop, vz = it.vout, px = it.px, pz = it.pz;
+  var s = it.side || 1, H = it.h, vy = H - it.vdrop, tp = it.taper == null ? 1 : it.taper, Pr = it.prof, n = Pr.length;
   var pos = [];
-  function p(q) { return [s * q[0], q[1], q[2]]; }
-  function tri(q1, q2, q3) { [q1, q2, q3].forEach(function (q) { pos.push.apply(pos, p(q)); }); }
+  function tri(q1, q2, q3) { [q1, q2, q3].forEach(function (q) { pos.push(s * q[0], q[1], q[2]); }); }
   function quad(q1, q2, q3, q4) { tri(q1, q2, q3); tri(q1, q3, q4); }
-  var I0 = [0, 0, 0], IH = [0, H, 0], A0 = [a, 0, dA], V = [a, vy, vz], B0 = [b, 0, dB], BH = [b, H, 0], O0 = [w, 0, 0], OH = [w, H, 0], T = [px, H, pz];
-  quad(I0, A0, V, IH); quad(A0, B0, BH, V); quad(B0, O0, OH, BH);   // 牆面三片
-  tri(IH, V, T); tri(V, OH, T); tri(V, BH, OH);                      // 吊頂楔形
+  var T = [it.px, H, it.pz];
+  var bot = Pr.map(function (p) { return [p[0], 0, p[1] * tp]; }), top = Pr.map(function (p) { return [p[0], vy, p[1]]; });
+  for (var i = 0; i < n - 1; i++) { quad(bot[i], bot[i + 1], top[i + 1], top[i]); tri(top[i], top[i + 1], T); }
+  tri(top[0], [Pr[0][0], H, 0], T); tri(top[n - 1], T, [Pr[n - 1][0], H, 0]);
   var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
   G.add(new THREE.Mesh(g, mat(it.color || '#f4f2ec', { side: THREE.DoubleSide })));
-  var ln = new THREE.LineSegments(new THREE.EdgesGeometry(g, 1), new THREE.LineBasicMaterial({ color: '#b5b1a7' }));
-  G.add(ln);
+  G.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 1), new THREE.LineBasicMaterial({ color: '#b5b1a7' })));
 };
 
 BUILD.glass = function (it, G) {
@@ -860,9 +860,23 @@ BUILD.glass = function (it, G) {
 };
 
 BUILD.woodwall = function (it, G) {
-  var t = slatTex(); t.repeat.set(it.w / 0.5, 1);
-  G.add(boxMesh(it.w, it.h, 0.1, [mat('#6b4428'), mat('#6b4428'), mat('#6b4428'), mat('#6b4428'), mat('#ffffff', { map: t }), mat('#6b4428')]));
+  var cw = it.center || 0;
+  if (!cw) { var t = slatTex(); t.repeat.set(it.w / 0.5, 1); G.add(boxMesh(it.w, it.h, 0.1, [mat('#6b4428'), mat('#6b4428'), mat('#6b4428'), mat('#6b4428'), mat('#ffffff', { map: t }), mat('#6b4428')])); return; }
+  // 2026-12-08：分三段。兩翼是棕色橫條木，中間是深灰褐色橫向波浪浮雕、往前凸一層板厚
+  var ww = (it.w - cw) / 2, side = mat('#6b4428'), cs = mat('#5a5048');
+  [-1, 1].forEach(function (k) {
+    var t = slatTexH('#8a5a36', '#a06c43'); t.repeat.set(ww / 0.6, it.h / 0.6);
+    G.add(at(boxMesh(ww, it.h, 0.1, [side, side, side, side, mat('#ffffff', { map: t }), side]), k * (cw + ww) / 2, 0, 0));
+  });
+  var tc = slatTexH('#5f554c', '#6e645a'); tc.repeat.set(cw / 0.6, it.h / 0.3);
+  G.add(at(boxMesh(cw, it.h, 0.1 + 2 * (it.centerOut || 0.03), [cs, cs, cs, cs, mat('#ffffff', { map: tc }), cs]), 0, 0, 0));
 };
+function slatTexH(c1, c2) {
+  return canvasTex(128, function (x, s) {
+    x.fillStyle = c1; x.fillRect(0, 0, s, s);
+    for (var i = 0; i < 8; i++) { x.fillStyle = i % 2 ? c2 : c1; x.fillRect(0, i * 16, s, 11); }
+  });
+}
 
 BUILD.cross = function (it, G) {
   var m = mat('#d6d6d2');
@@ -886,7 +900,8 @@ BUILD.cabinet = function (it, G) {
   for (var i = 1; i < n; i++) G.add(at(boxMesh(0.012, it.h - (it.upper || 0) - 0.04, 0.006, lm), -it.w / 2 + (it.w * i) / n, 0.02, zf));
   if (it.upper) {
     G.add(at(boxMesh(it.w, 0.015, 0.006, lm), 0, it.h - it.upper, zf));
-    for (var j = 1; j < n * 2; j++) G.add(at(boxMesh(0.012, it.upper - 0.03, 0.006, lm), -it.w / 2 + (it.w * j) / (n * 2), it.h - it.upper + 0.015, zf));
+    var un = it.upperN || n * 2;
+    for (var j = 1; j < un; j++) G.add(at(boxMesh(0.012, it.upper - 0.03, 0.006, lm), -it.w / 2 + (it.w * j) / un, it.h - it.upper + 0.015, zf));
   }
 };
 
@@ -1264,7 +1279,8 @@ BUILD.keyboard = function (it, G) {
   var l1 = boxMesh(0.03, 1.0, 0.03, metal); l1.rotation.z = 0.55; l1.position.set(0.25, 0.02, 0); G.add(l1);
   var l2 = boxMesh(0.03, 1.0, 0.03, metal); l2.rotation.z = -0.55; l2.position.set(-0.25, 0.02, 0); G.add(l2);
   G.add(at(boxMesh(1.3, 0.12, 0.34, '#1c1c1c'), 0, 0.82, 0));
-  G.add(at(boxMesh(1.2, 0.02, 0.15, '#f1f1ee'), 0, 0.94, 0.08));
+  // 琴鍵在樂手那側：rot 0 時樂手面向南、站在北側（−z），所以琴鍵放 −z（2026-12-08 他指正方向反了）
+  G.add(at(boxMesh(1.2, 0.02, 0.15, '#f1f1ee'), 0, 0.94, -0.08));
 };
 
 BUILD.musicstand = function (it, G) {
@@ -1671,7 +1687,7 @@ function beamLines(prj, scr) {
 <script>
 // 核心：狀態、場景、相機、點選拖曳、量測、聆聽點、存讀檔
 var App = (function () {
-  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 12;
+  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 15;
   var CUT_TYPES = { column: 1, door: 1, cabinet: 1, woodwall: 1 };
   var A = { state: null, sel: null, view: 'orbit', tool: 'select', listen: null, lock: true, snap: true, showCeil: true, acoustic: 'off', acScope: 'all', drumOpt: 'now', drumRiser: 0.2, drumBeams: true };
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
@@ -1749,6 +1765,16 @@ var App = (function () {
         if (f && Math.abs(i.x - (f.x - 0.4 * kk)) < 0.005) i.x = f.x;
       });
     }
+    // v14：投影幕改成 1.6 × 1.0 置中在木紋牆兩翼上方（幕槽寬）。還在 v12 預設 2.3 × 1.44 的才換
+    if (st.v < 14) {
+      var fr3 = buildDefaultItems(st.P);
+      st.items.forEach(function (i) {
+        if (!/^v_scr[LR]$/.test(i.id) || i.w !== 2.3 || i.h !== 1.44) return;
+        var f = fr3.filter(function (j) { return j.id === i.id; })[0];
+        if (f) { i.x = f.x; i.y = f.y; i.w = f.w; i.h = f.h; i.note = f.note; }
+      });
+    }
+    // v13：凹室木門移到西牆、儲藏櫃改成西牆到東牆，只靠 buildArch 重建，不需另外遷移
     // v12：投影幕暫定縮成 2.3 × 1.44，放在十字架與摺面造型之間。仍是舊預設尺寸（3.2 × 2.0）的才換
     if (st.v < 12) {
       var fr2 = buildDefaultItems(st.P);
@@ -1756,6 +1782,16 @@ var App = (function () {
         if (!/^v_scr[LR]$/.test(i.id) || i.w !== 3.2 || i.h !== 2.0) return;
         var f = fr2.filter(function (j) { return j.id === i.id; })[0];
         if (f) { i.x = f.x; i.y = f.y; i.w = f.w; i.h = f.h; i.note = f.note; }
+      });
+    }
+    // v15（2026-12-08 影片量台上物件）：鼓、鍵盤、X-32、機櫃、兩座畫架、兩顆 front fill、譜架與兩支麥克風架換成影片量測值。
+    // 比照 v7 換喇叭的做法：存檔裡還在的就整件換成新預設（位置、朝向、名稱、備註），使用者刪掉的不補回
+    if (st.v < 15) {
+      var fr4 = buildDefaultItems(st.P), ids15 = ['p_ffL', 'p_ffR', 'p_x32', 'p_rack', 'i_drum', 'i_key', 'i_easel1', 'i_easel2', 'i_ms1', 'i_mic1', 'i_mic2'];
+      st.items = st.items.map(function (i) {
+        if (ids15.indexOf(i.id) < 0) return i;
+        var f = fr4.filter(function (j) { return j.id === i.id; })[0];
+        return f || i;
       });
     }
     st.items = st.items.concat(buildArch(st.P));
@@ -1964,6 +2000,13 @@ var App = (function () {
     A.commit(); hook('onSel'); hook('onArch');
   };
   A.resetDefault = function () { A.loadState(defaultState(), true); };
+  // 全部重設（2026-12-08）：配置換回預設並存檔，清掉渲染偏好，再重新載入頁面。
+  // 重新載入會讓鼓區方案、吸音提案、聆聽點、量距離、工具、視角、天花板與鎖定這些只在記憶體裡的狀態一起回到預設；另存的配置保留
+  A.resetAll = function () {
+    lsSet(LS_CUR, JSON.stringify(defaultState()));
+    try { localStorage.removeItem(LS_RENDER); } catch (e) {}
+    location.reload();
+  };
 
   // 可編輯判斷
   A.editable = function (it) { return it && !(it.arch && A.lock); };
@@ -2708,6 +2751,9 @@ var UI = (function () {
     $('#optMap').onchange = function (e) { App.setMapRef(e.target.checked); };
     $('#btnUndo').onclick = function () { App.undo(); };
     $('#btnRedo').onclick = function () { App.redo(); };
+    $('#btnResetAll').onclick = function () {
+      if (confirm('全部重設為預設？\n\n物件配置、建築尺寸、鼓區方案、吸音提案、聆聽點、視角與渲染方式都會回到預設，頁面會重新載入，不能用「復原」回來。\n「另存配置」存下的配置不受影響。')) App.resetAll();
+    };
     $('#listFilter').oninput = renderList;
     $('#layoutSel').onchange = function (e) { var n = e.target.value; if (n) { App.openLayout(n); U.msg('已開啟「' + n + '」'); } };
     $('#btnSaveAs').onclick = function () {
