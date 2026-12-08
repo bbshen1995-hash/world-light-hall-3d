@@ -385,8 +385,8 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
 
   <section class="block">
     <h2>鼓區方案</h2>
-    <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆">方案
-      <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option></select></label>
+    <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆。鼓屏方案會把台上機櫃從畫面移除，切回其他方案就回來">方案
+      <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option><option value="shield">未來：鼓屏（開頂）＋墊高，移除機櫃</option></select></label>
     <label class="fld" title="鼓台墊高。鋁擠型的底座本身含輪子，最低 20 cm">墊高
       <select id="optRiser"><option value="0">不墊</option><option value="0.2" selected>20 cm</option><option value="0.3">30 cm</option><option value="0.4">40 cm</option></select></label>
     <label class="chk"><input type="checkbox" id="optBeams" checked>顯示投影光路（以幕降下檢查）</label>
@@ -1468,11 +1468,15 @@ function exportGLB(root) {
 //   占地「約」7'W × 9'D × 6.5'H；後方約 3–4' 開口通風；出入口在後方吸音屏與前方壓克力交接處
 //   排法（前 3 片、兩側各 2 片外張 8°、吸音屏兩側各 1 組、後方 1 組）是 ④，原廠只說占地可變
 // 鋁擠型自製罩：韓吉 2025 口述「骨架加輪子、壓克力板」（③）；以下尺寸全是提案值 ④
+// 鼓屏（2026-12-08 加，對應 drum-plan-2027 方案乙「鼓屏＋墊高」）：開頂、無後牆、無吸音屏。
+//   面板沿用上面 IsoPac 同款 24"W × 66"H、¼" 壓克力（面板規格 ①）；5 片（前 3、兩側各 1 片外張 20°）與墊高 2.3 × 2.0 m 是提案值 ④
+//   選這個方案時，舞台機櫃（p_rack）一起從畫面移除（他 12-08 指定）
 
 var IN = 0.0254;
 var DRUM_OPT = {
   isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 84 * IN, D: 108 * IN, H: 78 * IN },
-  alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2 }
+  alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2 },
+  shield: { label: '鼓屏（開頂壓克力）＋墊高，移除機櫃', W: 2.3, D: 2.0, H: 66 * IN, open: true, hide: ['rack'] }
 };
 
 // 原聲鼓組（drum-plan-2027 報告的規格：13/16/24、14×8 小鼓、16 HH、24 ride；crash 尺寸 ④）
@@ -1601,6 +1605,24 @@ function buildAlu(G, riserH) {
   return { top: y0 + Hh + 0.06, foot: [x0, x1, z0, z1], kitZ: z1 - 0.73 };
 }
 
+// 鼓屏：局部原點＝墊高中心、舞台面；front = +z。前 3 片一直線，兩側各 1 片往後外張 20°，沒有頂蓋與後牆
+function buildShield(G, riserH) {
+  var o = DRUM_OPT.shield, W = o.W, D = o.D, y0 = riserH;
+  var acr = mat('#cfe6ee', { opacity: 0.22 }), hinge = mat('#e4ecef', { opacity: 0.6 }), foot = mat('#2a2a2a');
+  var P = 24 * IN, Hp = o.H, t = 0.25 * IN, sp = 20 * D2R, f = D / 2 - 0.08;
+  riserMesh(G, W, D, riserH);
+  var pts = [[-1.5 * P, f], [-0.5 * P, f], [0.5 * P, f], [1.5 * P, f]];
+  var Lb = [-1.5 * P - Math.sin(sp) * P, f - Math.cos(sp) * P], Rb = [1.5 * P + Math.sin(sp) * P, f - Math.cos(sp) * P];
+  var segs = [[pts[0], pts[1]], [pts[1], pts[2]], [pts[2], pts[3]], [Lb, pts[0]], [pts[3], Rb]];
+  segs.forEach(function (s) { G.add(slab(s[0][0], s[0][1], s[1][0], s[1][1], y0, Hp, t, acr)); });
+  // 全長鉸鏈與兩端橡膠腳
+  pts.concat([Lb, Rb]).forEach(function (p) { G.add(at(boxMesh(0.014, Hp, 0.014, hinge), p[0], y0, p[1])); });
+  [Lb, Rb].forEach(function (p) { G.add(at(boxMesh(0.05, 0.02, 0.12, foot), p[0], y0, p[1])); });
+  // 鼓組：大鼓前鼓皮離前方壓克力約 30 cm（④）
+  var K = new THREE.Group(); K.position.set(0, y0, f - 0.3 - 0.33); drumKitAcoustic(K); G.add(K);
+  return { top: y0 + Hp, foot: [-W / 2, W / 2, -D / 2, D / 2], kitZ: f - 0.63 };
+}
+
 // 疊加層主函式：回傳 { group, info }
 // ctx：{ drum, stage, items, riserH, beams }
 function buildDrumOverlay(opt, ctx) {
@@ -1611,11 +1633,11 @@ function buildDrumOverlay(opt, ctx) {
   var o = DRUM_OPT[opt], rear = back + 0.12; // 背牆半厚 0.09＋木格柵 0.05 的空隙
   var B = new THREE.Group(), cz = rear + o.D / 2;
   B.position.set(ctx.drum.x, sy, cz);
-  var r = opt === 'isopac' ? buildIsoPac(B, ctx.riserH) : buildAlu(B, ctx.riserH);
+  var r = opt === 'isopac' ? buildIsoPac(B, ctx.riserH) : opt === 'shield' ? buildShield(B, ctx.riserH) : buildAlu(B, ctx.riserH);
   G.add(B);
   var fx0 = ctx.drum.x + r.foot[0], fx1 = ctx.drum.x + r.foot[1], fz0 = cz + r.foot[2], fz1 = cz + r.foot[3];
   var box = new THREE.Box3(new THREE.Vector3(fx0, sy, fz0), new THREE.Vector3(fx1, sy + r.top, fz1));
-  var info = { opt: opt, label: o.label, box: box, top: sy + r.top, W: fx1 - fx0, D: fz1 - fz0, rear: rear };
+  var info = { opt: opt, label: o.label, open: !!o.open, hideTypes: o.hide || [], box: box, top: sy + r.top, W: fx1 - fx0, D: fz1 - fz0, rear: rear };
   // 主平台：罩體前緣兩角是否在主平台內、離前緣多遠
   if (st && st.main) {
     var poly = st.main.map(function (p) { return [p[0] + st.x, p[1] + st.z]; });
@@ -1693,7 +1715,7 @@ var App = (function () {
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
   var hemi, sun, fill, inLight, LS_RENDER = 'hall3d.render';
   var acCeil = null, acWall = null, acInfo = null, AC_FRONT_Z = 4.0; // 吸音提案疊加層：不進存檔、不進 GLB
-  var drumG = null, drumInfo = null, drumHideId = null; // 鼓區方案疊加層：不進存檔、不進 GLB
+  var drumG = null, drumInfo = null, drumHideIds = []; // 鼓區方案疊加層：不進存檔、不進 GLB；drumHideIds＝方案啟用時畫面上藏起來的物件（鼓組，鼓屏方案另含台上機櫃）
   var canvas, stageEl, tipEl, hudEl;
   var undoStack = [], redoStack = [];
   var orbit = { tx: 10, ty: 0, tz: 8, theta: 0.35, phi: 0.95, r: 28 };
@@ -1877,7 +1899,7 @@ var App = (function () {
         g.visible = !((it.z > P.W - m && cp.z > P.W) || (it.z < m && cp.z < 0) || (it.x > P.L - m && cp.x > P.L) || (it.x < m && cp.x < 0));
       } else g.visible = true;
     });
-    if (drumHideId && groups[drumHideId]) groups[drumHideId].visible = false;
+    drumHideIds.forEach(function (id) { if (groups[id]) groups[id].visible = false; });
     if (acCeil) acCeil.visible = A.view === 'plan' || (A.showCeil && (A.view === 'seat' || A.view === 'match' || c.position.y < acInfo.slab.y - 0.1));
     renderer.render(scene, c);
   }
@@ -2109,15 +2131,20 @@ var App = (function () {
   function drumItem() { return A.itemById('i_drum') || A.state.items.find(function (i) { return i.type === 'drums'; }); }
   function rebuildDrum() {
     if (drumG) { scene.remove(drumG); drumG = null; }
-    drumInfo = null; drumHideId = null;
+    drumInfo = null; drumHideIds = [];
     var d = drumItem();
     if (A.drumOpt === 'now' || !d) { hook('onDrum', null); return; }
     var r = buildDrumOverlay(A.drumOpt, { drum: d, stage: A.stageItem(), riserH: A.drumRiser });
-    drumG = r.group; drumInfo = r.info; drumHideId = d.id;
+    drumG = r.group; drumInfo = r.info; drumHideIds = [d.id];
+    // 鼓屏方案：站在舞台上的機櫃一起從畫面移除（只藏不刪，存檔不動；切回其他方案就回來）
+    drumInfo.removed = [];
+    A.state.items.forEach(function (it) {
+      if (drumInfo.hideTypes.indexOf(it.type) >= 0 && (it.y || 0) > 0.2) { drumHideIds.push(it.id); drumInfo.removed.push(it.name || it.id); }
+    });
     var box = drumInfo.box, hits = [], shrink = box.clone().expandByScalar(-0.01);
     var scrE = A.itemById('v_scrR'), scrW = A.itemById('v_scrL'), prjE = A.itemById('v_prjR'), prjW = A.itemById('v_prjL');
     A.state.items.forEach(function (it) {
-      if (it.id === d.id || it.g === 'ceil' || it.type === 'stage' || it.type === 'poly' || it.type === 'floor' || it.type === 'person' || it.type === 'screen') return;
+      if (drumHideIds.indexOf(it.id) >= 0 || it.g === 'ceil' || it.type === 'stage' || it.type === 'poly' || it.type === 'floor' || it.type === 'person' || it.type === 'screen') return;
       var b = itemBox(it); if (!b.isEmpty() && b.intersectsBox(shrink)) hits.push(it.name || it.id);
     });
     drumInfo.hits = hits;
@@ -2706,15 +2733,17 @@ var UI = (function () {
     if (!d) { el.innerHTML = ''; return; }
     function cm(v) { return Math.round(v * 100); }
     var L = [];
-    L.push('<b>' + d.label + '</b>：占地 ' + cm(d.W) + ' × ' + cm(d.D) + ' cm，罩頂離主堂地板 ' + cm(d.top) + ' cm。');
-    if (d.inside === false) L.push('<span class="warn">罩體超出舞台主平台</span>（前緣到主平台邊 ' + cm(d.frontGap) + ' cm）。');
-    else if (d.frontGap != null) L.push('罩體前緣到主平台前緣剩 ' + cm(d.frontGap) + ' cm。');
-    if (d.ceilGap != null) L.push('罩頂到弧形白天花 ' + cm(d.ceilGap) + ' cm。');
+    var top = d.open ? '屏頂' : '罩頂', body = d.open ? '鼓屏' : '罩體';
+    L.push('<b>' + d.label + '</b>：占地 ' + cm(d.W) + ' × ' + cm(d.D) + ' cm，' + top + '離主堂地板 ' + cm(d.top) + ' cm。');
+    if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回其他方案就回來）。');
+    if (d.inside === false) L.push('<span class="warn">' + body + '超出舞台主平台</span>（前緣到主平台邊 ' + cm(d.frontGap) + ' cm）。');
+    else if (d.frontGap != null) L.push(body + '前緣到主平台前緣剩 ' + cm(d.frontGap) + ' cm。');
+    if (d.ceilGap != null) L.push(top + '到弧形白天花 ' + cm(d.ceilGap) + ' cm。');
     L.push(d.hits.length ? '<span class="warn">和這些物件重疊：</span>' + d.hits.join('、') + '。' : '和舞台其他物件沒有重疊。');
     d.screens.forEach(function (s) {
-      L.push(s.side + '幕（降下時）：' + (s.collide ? '<span class="warn">幕面落在罩體範圍內，降下會碰到罩體</span>；' : '') + '投影光被罩體擋住 ' + s.proj + '%；座位看幕被罩體遮住：' + s.seats.join('、') + '。');
+      L.push(s.side + '幕（降下時）：' + (s.collide ? '<span class="warn">幕面落在' + body + '範圍內，降下會碰到' + body + '</span>；' : '') + '投影光被' + body + '擋住 ' + s.proj + '%；座位看幕被' + body + '遮住：' + s.seats.join('、') + '。');
     });
-    L.push('遮住比例以罩體外框算；壓克力透明但會反光，吸音屏與頂蓋不透光。');
+    L.push(d.open ? '遮住比例以鼓屏外框（含墊高）算；鼓屏全是透明壓克力、沒有頂蓋，實際遮擋比數字少，但會反光。' : '遮住比例以罩體外框算；壓克力透明但會反光，吸音屏與頂蓋不透光。');
     el.innerHTML = L.map(function (x) { return '<p>' + x + '</p>'; }).join('');
   };
   U.onMode = function () {
