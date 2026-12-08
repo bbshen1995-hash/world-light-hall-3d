@@ -696,9 +696,6 @@ function buildDefaultItems(P) {
   // 舞台樂器
   add({ id: 'i_drum', type: 'drums', g: 'inst', name: '電子鼓', x: 17.40, z: 2.88, y: sh, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量大鼓踏板座 (17.29, 3.27)、鼓架前柱 (17.62, 3.48) 與 (18.25, 2.80)、地墊前緣 z 3.6–3.7（沿主平台斜邊）；原點是地墊中心；z 由 2.95 北移到 2.88，讓地墊東南角不超出主平台斜邊' });
   add({ id: 'i_key', type: 'keyboard', g: 'inst', name: '鍵盤（樂手坐東面西）', x: 9.79, z: 3.02, y: sh, rot: -90, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 量兩端 z 2.39 與 3.66（長 1.27）、X 架中心 x 9.79；高腳椅在東側，所以琴鍵朝東。長軸方向是單一視角，可能偏 ±25°' });
-  add({ id: 'i_mic1', type: 'micstand', g: 'inst', name: '麥克風架', x: 12.71, z: 4.13, y: sh, src: 'vid', note: '影片當天位置（g0088），每次聚會會動；x ±0.5' });
-  add({ id: 'i_mic2', type: 'micstand', g: 'inst', name: '麥克風架（有吊臂）', x: 13.36, z: 3.12, y: sh, src: 'vid', note: '影片當天位置（g0088），每次聚會會動；x ±0.5' });
-  add({ id: 'i_mic3', type: 'micstand', g: 'inst', name: '麥克風架', x: m(15.3), z: m(3.3), y: sh, src: 'est' });
   add({ id: 'i_easel1', type: 'easel', g: 'inst', name: '畫架（油畫，東，在鼓正前方）', x: 17.15, z: 3.90, y: sh, rot: -15, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量兩前腳 (16.92, 3.84)、(17.39, 3.97)' });
   add({ id: 'i_easel2', type: 'easel', g: 'inst', name: '畫架（油畫，西，在西 Sub 南側）', x: 7.73, z: 2.93, y: sh, rot: 12, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 量兩腳 (7.95, 2.89)、(7.52, 2.98)，x 單一視角 ±0.3' });
   add({ id: 'm_person', type: 'person', g: 'misc', name: '比例人 170 cm', x: m(13.6), z: m(3.0), y: sh, h: 1.7, color: '#6d7f8c' });
@@ -1889,7 +1886,7 @@ function beamLines(prj, scr) {
 <script>
 // 核心：狀態、場景、相機、點選拖曳、量測、聆聽點、存讀檔
 var App = (function () {
-  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 16;
+  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 17;
   var CUT_TYPES = { column: 1, door: 1, cabinet: 1, woodwall: 1 };
   var A = { state: null, sel: null, view: 'orbit', tool: 'select', listen: null, lock: true, lockSeat: true, snap: true, showCeil: true, acoustic: 'off', acScope: 'all', drumOpt: 'now', drumRiser: 0.2, drumBeams: true };
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
@@ -1999,6 +1996,10 @@ var App = (function () {
     // v16（2026-12-08）：預設場景不放譜架，刪掉四支預設譜架；使用者自己加的譜架保留
     if (st.v < 16) {
       st.items = st.items.filter(function (i) { return ['i_ms1', 'i_ms2', 'i_ms3', 'f_ms4'].indexOf(i.id) < 0; });
+    }
+    // v17（2026-12-08）：預設場景也不放麥克風架，刪掉三支預設麥克風架；使用者自己加的保留
+    if (st.v < 17) {
+      st.items = st.items.filter(function (i) { return ['i_mic1', 'i_mic2', 'i_mic3'].indexOf(i.id) < 0; });
     }
     st.items = st.items.concat(buildArch(st.P));
     st.v = STATE_V;
