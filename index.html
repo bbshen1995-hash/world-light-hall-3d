@@ -539,7 +539,22 @@ function buildArch(P) {
   function rect(x0, z0, x1, z1) { return [[m(x0), m(z0)], [m(x1), m(z0)], [m(x1), m(z1)], [m(x0), m(z1)]]; }
 
   // 地板
-  add({ id: 'a_floor', type: 'poly', name: '主堂地板（80 cm 地磚，掃地機地圖外框）', x: 0, z: 0, pts: pts(HALL_PX), tex: 'tile', tile: P.tile, color: '#ecebe6', src: 'map' });
+  // 2026-12-10（STATE_V 23）：地圖外框在已捲尺確認的地方改用模型現值，其餘照地圖。地圖缺口和捲尺差 6 到 21 cm：
+  // 時鐘柱缺口原為西緣 10.40、北緣 11.81（柱實為 10.179 到 11.539、北面 11.90）；窗邊原止於 12.241（窗線 12.365）；
+  // 控台西側入口原止於 12.528（後牆 12.584）；東南角柱缺口西緣原 22.306（北面寬 0.84 → 22.183）；東側柱缺口原寬 0.72、長 1.35（捲尺 0.655 × 1.255）
+  function floorPts() {
+    var f = pts(HALL_PX), M = function (px, py) { return mapPt(P, px, py); };
+    var zCF0 = M(774, 862)[1], zBW0 = +(zCF0 + 0.23 + 1.07).toFixed(3), zWin0 = +(11.90 + 0.465).toFixed(3);
+    var xSEw0 = +(M(120, 822)[0] - 0.84).toFixed(3), xCbW = +(10.859 - 0.68).toFixed(3), xCbE0 = +(10.859 + 0.68).toFixed(3);
+    var zcE = (M(150, 1102)[1] + M(120, 1047)[1]) / 2, xEw = +(M(120, 1047)[0] - 0.655).toFixed(3);
+    var zEn = +(zcE - 1.255 / 2).toFixed(3), zEs = +(zcE + 1.255 / 2).toFixed(3);
+    f[0] = [xSEw0, zWin0]; f[1] = [xCbE0, zWin0]; f[2] = [xCbE0, 11.90]; f[3] = [xCbW, 11.90]; f[4] = [xCbW, zCF0];
+    f[6] = [f[6][0], zBW0]; f[7] = [f[7][0], zBW0];
+    f[23] = [f[23][0], zEn]; f[24] = [xEw, zEn]; f[25] = [xEw, zEs]; f[26] = [f[26][0], zEs];
+    f[28] = [xSEw0, f[28][1]];
+    return f;
+  }
+  add({ id: 'a_floor', type: 'poly', name: '主堂地板（80 cm 地磚，掃地機地圖外框）', x: 0, z: 0, pts: floorPts(), tex: 'tile', tile: P.tile, color: '#ecebe6', src: 'map', note: '外框是掃地機地圖（2026-08-23）；時鐘柱、東側柱、東南角柱、南窗線、控台後牆入口五處改用捲尺確認後的模型值（2026-12-10，STATE_V 23）' });
   add({ id: 'a_nursery', type: 'poly', name: '親子室地板', x: 0, z: 0, pts: pts(NURSERY_PX), tex: 'tile', tile: 0.6, color: '#d8ccb6', src: 'map' });
   add({ id: 'a_back', type: 'poly', name: '舞台後方附屬空間（右半為交誼廳、左半為後走道）', x: 0, z: 0, pts: pts(BACK_PX), color: '#ece3d9', src: 'map' });
   add({ id: 'a_roomA', type: 'poly', name: '附屬小間（用途待確認）', x: 0, z: 0, pts: pts(ROOM_A_PX), color: '#e9dfb0', lift: 0.004, src: 'map' });
@@ -594,7 +609,7 @@ function buildArch(P) {
   var xCbE = 10.859 + 1.36 / 2, xPW = 15.406 - 1.26 / 2, xPE = 15.406 + 1.26 / 2, xSEw = N(120, 822)[0] - 0.84;
   var gSm = [xCbE, (xCbE + xPW) / 2, xPW, xPE, xPE + (xSEw - xPE) / 3, xPE + 2 * (xSEw - xPE) / 3, xSEw].map(function (X) { return +((X - gSc) * gSs).toFixed(3); });
   seg('a_gS', '南側窗（東段）', [N(150, 822)[0], zWin], [N(600, 822)[0], zWin], Object.assign({ type: 'glass', h: Hg, sill: 0.45, panel: '#f3f1eb', mulls: gSm, bandColor: '#8f8f8b', src: 'est' }, WIN_TOP, { note: '窗頂 2026-12-10（④ 照片估值，待捲尺）：平頂到 2.83 是灰色區塊（可能是捲簾停在氣窗上緣，也可能是封板），2.53–2.83 一排小氣窗、每格左右兩片，2.37–2.53 橫框，0.45–2.37 大玻璃，窗下牆 0.45。分格：鹿頭壁柱西側 2 格、東側 3 格。' + '窗面 z 12.365 = 時鐘柱北面 11.90（影像級）＋柱凸出窗面 0.465（捲尺（2026-12-09 現場），量測表第 13 列）。12-09 影片 7730 與鹿頭壁柱交會給 12.28–12.36、12.32，一致到 9 cm 內。12-09 B 段：影片 7730 第 9 秒（鹿頭壁柱西側約 x 13.5–14.3，相機朝西）以整磚四角做透視還原，窗下窄磚寬 0.18（0.15–0.21），若磚縫照前檯 z 11.30 每 0.8 一條，窗下踢腳板面約 z 12.28（12.25–12.31），比現值少約 8 cm；單一視角、磚縫相位沒在本片數到 11.30，旁證級，數值未改（第 14、15 列）；舊值 12.24 是掃地機地圖邊界' }));
-  seg('a_wS', '南牆（控台與書櫃段）', [10.40, +(zBW + 0.09).toFixed(3)], [N(828, 810)[0], +(zBW + 0.09).toFixed(3)], { src: 'ok', note: '已確認，捲尺（2026-12-09 現場）：牆面 z = 前檯正面 11.284 + 前檯厚 0.23 + 內側到後牆 1.07 = 12.584，東西兩端一致（量測表第 1、2 列）。照片 7709 在前檯西端外側的地磚上，從鋁條轉角量到控台西南柱北面 1.30（量測表第 5 列；2026-12-09 現場確認），和內側讀數相同，柱北面與後牆共平面。推翻 12-08 影片的 13.20（單一影格段）。掃地機地圖缺角後緣 12.53、9 月「控台區深 131 cm」也指向這面牆' });
+  seg('a_wS', '南牆（控台與書櫃段）', [+(10.859 - 0.68).toFixed(3), +(zBW + 0.09).toFixed(3)], [N(828, 810)[0], +(zBW + 0.09).toFixed(3)], { src: 'ok', note: '已確認，捲尺（2026-12-09 現場）：牆面 z = 前檯正面 11.284 + 前檯厚 0.23 + 內側到後牆 1.07 = 12.584，東西兩端一致（量測表第 1、2 列）。照片 7709 在前檯西端外側的地磚上，從鋁條轉角量到控台西南柱北面 1.30（量測表第 5 列；2026-12-09 現場確認），和內側讀數相同，柱北面與後牆共平面。推翻 12-08 影片的 13.20（單一影格段）。掃地機地圖缺角後緣 12.53、9 月「控台區深 131 cm」也指向這面牆' });
   seg('a_wS2', '南牆（親子室段）', [N(828, 810)[0], m(12.84)], [0, m(12.84)], { note: '地圖值；親子室段沒有量，可能和控台段不在同一條線上' });
   seg('a_gE', '東側落地窗與花園門', N(120, 1334), N(120, 822), Object.assign({ type: 'glass', h: Hg, door: true, doorAt: m(0.9), bandColor: '#d4d2cb', src: 'est' }, WIN_TOP, { note: '窗頂 2026-12-10（④ 照片估值，待捲尺）：結構同南側窗，平頂到 2.83 是淺灰色區塊（影片 7708 第 13 秒，顏色比南側淺，像捲簾布），2.53–2.83 一排小氣窗、每格左右兩片，2.37–2.53 橫框，以下是落地門窗。分格沿用平均切，未核' }));
   // 東側凹室北牆：整面是儲藏櫃，從凹室西牆做到東牆；後方的牆退到櫃背 z = −0.71（櫃深 0.62 加半牆厚）
@@ -1924,7 +1939,7 @@ function beamLines(prj, scr) {
 <script>
 // 核心：狀態、場景、相機、點選拖曳、量測、聆聽點、存讀檔
 var App = (function () {
-  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 22;
+  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 23;
   var CUT_TYPES = { column: 1, door: 1, cabinet: 1, woodwall: 1 };
   var A = { state: null, sel: null, view: 'orbit', tool: 'select', listen: null, lock: true, lockSeat: true, snap: true, showCeil: true, acoustic: 'off', acScope: 'all', drumOpt: 'now', drumRiser: 0.2, drumBeams: true };
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
@@ -2047,6 +2062,7 @@ var App = (function () {
         var f = fr20.filter(function (j) { return j.id === i.id; })[0]; if (f) i.note = f.note;
       });
     }
+    // v23（2026-12-10）：只改建築件（地板外框五處改捲尺值、南牆控台段東端改時鐘柱西面），由下方 buildArch 重建即可，不動非建築件。
     // v21（2026-12-09 現場捲尺）：建築件由 buildArch 重建。非建築件只換「還是 v20 預設值」的，使用者改過的保留。
     // 主平台高 0.455 → 0.46、前階高 0.221 → 0.23 也只在仍是舊預設時換；放在台上的物件跟著改高度
     if (st.v < 21) {
