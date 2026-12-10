@@ -371,6 +371,8 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
     <label class="chk" title="把掃地機器人地圖疊在地板上對照"><input type="checkbox" id="optMap">疊掃地機地圖</label>
     <label class="fld" title="光影＝物理材質、柔和陰影、暖色主光與冷色補光；降飽和＝顏色飽和度乘 0.6；原版＝舊的平塗光。只影響畫面，不存進配置">渲染
       <select id="optRender"><option value="codex2">光影＋降飽和</option><option value="codex">光影</option><option value="orig">原版</option></select></label>
+    <label class="fld" title="精模＝控台、喇叭、機櫃、電視照原廠外型與現場照片做出推桿、螢幕、網罩、輪子；簡模＝舊的方塊。外框尺寸兩種一樣，碰撞與吸音計算不受影響；位置是推測、型號未知的物件（吊掛喇叭、投影機）維持簡模">器材外型
+      <select id="optDetail"><option value="fine">精模</option><option value="simple">簡模</option></select></label>
   </section>
   <section class="block">
     <h2>吸音提案</h2>
@@ -488,7 +490,7 @@ var CATALOG = [
     { label: '牆掛喇叭', t: { type: 'speaker', g: 'audio', model: 'TL-1201', role: 'SIDE', w: 0.395, h: 0.55, d: 0.383, mount: 'wall', y: 2.3, src: 'spec' } },
     { label: '吊掛喇叭', t: { type: 'speaker', g: 'audio', model: '型號待填', role: 'MID', w: 0.4, h: 0.55, d: 0.38, mount: 'hang', y: 3.2, src: 'guess' } },
     { label: 'JBL VRX918S 超低音', t: { type: 'speaker', g: 'audio', model: 'JBL VRX918S', role: 'SUB', w: 0.597, h: 0.508, d: 0.749, mount: 'floor', y: 0, src: 'spec' } },
-    { label: '數位控台', t: { type: 'console', g: 'audio', model: 'Behringer WING', w: 0.9, d: 0.6, h: 0.2, y: 0.85 } },
+    { label: '數位控台', t: { type: 'console', g: 'audio', model: 'Behringer WING', w: 0.87, d: 0.584, h: 0.201, y: 0.85 } },
     { label: '機櫃', t: { type: 'rack', g: 'audio', w: 0.6, d: 0.6, h: 1.0 } }
   ]},
   { cat: '舞台樂器', items: [
@@ -502,7 +504,7 @@ var CATALOG = [
   ]},
   { cat: '投影與視訊', items: [
     { label: '投影幕', t: { type: 'screen', g: 'av', w: 3.2, h: 2.0, y: 1.45, down: true } },
-    { label: '電視 79 吋', t: { type: 'tv', g: 'av', w: 1.77, h: 1.02, d: 0.08, y: 1.9 } },
+    { label: '電視 75 吋', t: { type: 'tv', g: 'av', w: 1.677, h: 0.973, d: 0.087, y: 1.9 } },
     { label: '投影機', t: { type: 'projector', g: 'av', y: 3.9 } }
   ]},
   { cat: '其他', items: [
@@ -712,9 +714,9 @@ function buildDefaultItems(P) {
   add({ id: 'p_sideW', type: 'speaker', g: 'audio', name: 'Side fill 西（交誼廳玻璃上方，吊掛）', model: 'Turbosound TL-1201', role: 'SIDE', x: 4.56, z: 0.30, y: 2.75, w: 0.395, h: 0.55, d: 0.383, mount: 'hang', rod: 0.30, rot: 0, tilt: 15, src: 'est', note: '平面位置由照片 3 與影片 7.2 秒兩條視線交會；俯角目測' });
   add({ id: 'p_sideE', type: 'speaker', g: 'audio', name: 'Side fill 東（吊在儲藏櫃頂正上方）', model: 'Turbosound TL-1201', role: 'SIDE', x: m(22.0), z: -0.30, y: 2.92, w: 0.395, h: 0.55, d: 0.383, mount: 'hang', rod: 0.13, rot: 0, tilt: 15, src: 'est', note: '照片 3 單一視線；前後位置依影片 69.5 秒下緣貼著櫃頂線，判定吊在櫃頂正上方（z≈−0.3，±0.3）；俯角目測' });
   // 舊版在座位區上空放過兩顆「MID」推測喇叭（只憑 7/17 校正有 MX4 MID 一組），照片 3、4 拍到整片座位區天花板都沒有喇叭，v7 刪除
-  add({ id: 'p_x32', type: 'console', g: 'audio', name: 'X-32（IEM 用，直接放台面，操作者在西側）', model: 'Behringer X32', x: 9.07, z: 2.75, y: sh, w: 0.9, d: 0.6, h: 0.2, rot: -90, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 看到控台直接放在西畫架東側台面，長邊南北向、推桿朝西；前緣南北 z 2.21–3.29' });
+  add({ id: 'p_x32', type: 'console', g: 'audio', name: 'X-32（IEM 用，直接放台面，操作者在西側）', model: 'Behringer X32', x: 9.07, z: 2.75, y: sh, w: 0.9, d: 0.539, h: 0.214, rot: 90, src: 'vid', note: '外框照原廠 X32.dxf 三視圖（寬 899.5、含扶手深 538.9、最高 214.3 mm，側面 15° 與 24° 兩段斜面；2026-12-10 讀圖）。朝向 v24 改正：rot 90，推桿區朝西。影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 看到控台直接放在西畫架東側台面，長邊南北向、推桿朝西；前緣南北 z 2.21–3.29' });
   add({ id: 'p_rack', type: 'rack', g: 'audio', name: '舞台機櫃（有輪，緊貼東 Sub 西側）', x: 18.83, z: 2.59, y: sh, w: 0.56, d: 0.6, h: 1.03, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量前緣 x 18.56–19.10、z 2.85–2.93；高度以東 Sub 箱高比例換算約 1.03（含輪）；深 0.6 是假設' });
-  add({ id: 'p_wing', type: 'console', g: 'audio', name: 'WING 控台（放在工作桌上，靠時鐘柱那段）', model: 'Behringer WING', x: 9.49, z: +(zCF + 0.23 + 0.30).toFixed(3), y: 0.20 + 0.77, w: 0.9, d: 0.6, h: 0.2, rot: 180, src: 'est', note: '放在工作桌上（捲尺（2026-12-09 現場），量測表第 8 列）；底面 = 木地板 0.20 + 桌面 0.77。x 依影片 7713 第 25.5 秒 WING 東端離柱西面約 0.25 推，±0.2' });
+  add({ id: 'p_wing', type: 'console', g: 'audio', name: 'WING 控台（放在工作桌上，靠時鐘柱那段）', model: 'Behringer WING', x: 9.49, z: +(zCF + 0.23 + 0.30).toFixed(3), y: 0.20 + 0.77, w: 0.87, d: 0.584, h: 0.201, rot: 180, src: 'est', note: '外框照原廠尺寸圖（BE_0603-AFC_WING_DRW-Dimensional：寬 870、深 584、高 201 mm，2026-12-10 讀圖）；位置仍是推估。放在工作桌上（捲尺（2026-12-09 現場），量測表第 8 列）；底面 = 木地板 0.20 + 桌面 0.77。x 依影片 7713 第 25.5 秒 WING 東端離柱西面約 0.25 推，±0.2' });
   add({ id: 'p_desk', type: 'box', g: 'furn', name: '控台內側工作桌（貼前檯內側）', x: 8.80, z: +(zCF + 0.23 + 0.30).toFixed(3), y: 0.20, w: 2.76, d: 0.6, h: 0.77, note: '桌面高 0.77 已確認（捲尺（2026-12-09 現場），量測表第 7 列）。桌子貼著前檯內側（影片 7713），桌深 0.6 與桌寬是估的', color: '#efece4', src: 'est' });
   add({ id: 'f_dock', type: 'box', g: 'furn', name: '掃地機器人基座', x: m(10.98), z: m(11.84), w: 0.35, d: 0.42, h: 0.45, color: '#f4f4f2', src: 'map', note: '地圖上的基座圖示位置；照片 2 在控台東端' });
 
@@ -723,7 +725,7 @@ function buildDefaultItems(P) {
   add({ id: 'v_scrR', type: 'screen', g: 'av', name: '投影幕 東（電動）', x: 16.036, z: m(1.55), y: 2.48, w: 1.6, h: 1.0, down: false, src: 'est', note: '這片曾有降不下來的狀況。y 是幕底緣。尺寸照西幕對稱設定；9 月照片沒有一張拍到東幕降下，東幕實際寬高與位置沒有任何影像證據（2026-12-09）。照片 1 推西幕約 2.5–2.7 × 2.0、底緣 1.5–1.65，若東幕對稱，會從中段東縫往東伸到約 x 18.3，待捲尺（量測表第 38 列）。2026-12-09 木紋牆改捲尺值後，幕中心跟著東翼中心移到 x 16.036；幕箱鑲在吊頂裡（2026-12-09 現場確認）' });
   add({ id: 'v_prjL', type: 'projector', g: 'av', name: '投影機 西', x: m(10.85), z: m(6.4), y: P.Hd - 0.62, rot: 180, src: 'est' });
   add({ id: 'v_prjR', type: 'projector', g: 'av', name: '投影機 東（型號未知）', x: m(16.55), z: m(6.4), y: P.Hd - 0.62, rot: 180, src: 'est' });
-  add({ id: 'v_tv', type: 'tv', g: 'av', name: '提詞電視 TCL 79P725（吊桿）', x: m(13.8), z: +(zWin - 0.60 - 0.04).toFixed(3), y: 1.205, w: 1.77, h: 1.02, d: 0.08, rot: 180, hangTo: P.Hg, src: 'est', note: '從天花板吊桿垂下，掛在南側窗前。底緣 1.205、電視面離窗 0.60 已確認（捲尺（2026-12-09 現場），量測表第 19 列，照片 7734、7735；舊值底緣 1.80）。尺寸與型號未核（第 56 列）' });
+  add({ id: 'v_tv', type: 'tv', g: 'av', name: '提詞電視 TCL 75P725（吊桿）', x: m(13.8), z: +(zWin - 0.60 - 0.0435).toFixed(3), y: 1.205, w: 1.677, h: 0.973, d: 0.087, rot: 180, hangTo: P.Hg, src: 'est', note: '2026-12-10 尺寸改 75P725 不含底座 1677×973×87（TCL 澳洲規格表，②）：P725 系列這輪查到 43、75、85 吋，沒查到 79 吋；12-08 照片 5 量電視寬約 1.66（x 12.35–14.01）也對上 75 吋，舊值 1.77×1.02 是 80 吋級。型號仍待現場看銘牌（第 56 列）。從天花板吊桿垂下，掛在南側窗前。底緣 1.205、電視面離窗 0.60 已確認（捲尺（2026-12-09 現場），量測表第 19 列，照片 7734、7735；舊值底緣 1.80）。尺寸與型號未核（第 56 列）' });
 
   // 舞台樂器
   add({ id: 'i_drum', type: 'drums', g: 'inst', name: '電子鼓', x: 17.40, z: 2.88, y: sh, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量大鼓踏板座 (17.29, 3.27)、鼓架前柱 (17.62, 3.48) 與 (18.25, 2.80)、地墊前緣 z 3.6–3.7（沿主平台斜邊）；原點是地墊中心；z 由 2.95 北移到 2.88，讓地墊東南角不超出主平台斜邊' });
@@ -764,14 +766,30 @@ function renderColor(color) {
   if (RENDER_MODE === 'codex2') { c.getHSL(h); c.setHSL(h.h, h.s * 0.6, h.l); }
   return c.convertSRGBToLinear();
 }
+// 材質分級（2026-12-10 精修）：只作用在光影模式（Standard）。k 沒給＝舊值（粗糙 0.78、不吃環境貼圖），畫面與舊版相同
+// r：粗糙度、m：金屬度、e：環境貼圖強度（環境貼圖由 app.js 的 applyRender 從簡化室內場景生成）
+var MAT_KIND = {
+  metal:  { r: 0.38, m: 0.85, e: 1.0 },   // 鋁框、鋼管、立桿
+  chrome: { r: 0.16, m: 1.0,  e: 1.0 },   // 鍍鉻鼓架、十字架不鏽鋼
+  paint:  { r: 0.62, m: 0.15, e: 0.45 },  // 喇叭箱、機櫃、控台外殼的黑色烤漆／塗裝
+  plastic:{ r: 0.45, m: 0.0,  e: 0.5 },   // 椅殼、琴鍵、旋鈕
+  rubber: { r: 0.9,  m: 0.0,  e: 0.15 },  // 電子鼓橡膠鈸、鼓墊
+  grille: { r: 0.7,  m: 0.55, e: 0.35 },  // 喇叭鐵網、機櫃網門
+  wood:   { r: 0.6,  m: 0.0,  e: 0.25 },  // 舞台貼皮、木紋牆、門
+  tile:   { r: 0.28, m: 0.0,  e: 0.5 },   // 拋光地磚（影片看得到天花倒影）
+  glass:  { r: 0.04, m: 0.0,  e: 1.0 },   // 窗玻璃
+  screen: { r: 0.1,  m: 0.0,  e: 0.8 }    // 電視、控台螢幕
+};
 function mat(color, o) {
   o = o || {};
-  var key = RENDER_MODE + '|' + color + '|' + (o.opacity || 1) + '|' + (o.side || 0) + '|' + (o.map ? o.map.uuid : '');
+  var key = RENDER_MODE + '|' + color + '|' + (o.opacity || 1) + '|' + (o.side || 0) + '|' + (o.map ? o.map.uuid : '') + '|' + (o.k || '');
   if (!o.map && _matCache[key]) return _matCache[key];
   if (o.map) { var enc = RENDER_MODE === 'orig' ? THREE.LinearEncoding : THREE.sRGBEncoding; if (o.map.encoding !== enc) { o.map.encoding = enc; o.map.needsUpdate = true; } }
+  var K = MAT_KIND[o.k] || { r: 0.78, m: 0, e: 0 };
   var m = RENDER_MODE === 'orig'
     ? new THREE.MeshLambertMaterial({ color: color, map: o.map || null, side: o.side || THREE.FrontSide })
-    : new THREE.MeshStandardMaterial({ color: renderColor(color), map: o.map || null, side: o.side || THREE.FrontSide, roughness: 0.78, metalness: 0 });
+    : new THREE.MeshStandardMaterial({ color: renderColor(color), map: o.map || null, side: o.side || THREE.FrontSide, roughness: K.r, metalness: K.m, envMapIntensity: K.e });
+  if (o.emissive && RENDER_MODE !== 'orig') { m.emissive = renderColor(o.emissive); m.emissiveIntensity = o.ei || 1; }
   if (o.opacity != null && o.opacity < 1) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; }
   if (!o.map) _matCache[key] = m;
   return m;
@@ -781,6 +799,9 @@ function boxMesh(w, h, d, m) {
   g.translate(0, h / 2, 0);
   return new THREE.Mesh(g, typeof m === 'string' ? mat(m) : m);
 }
+// 器材外型：fine＝精模、simple＝舊的方塊畫法。只影響畫面與 GLB，不存進配置；外框 w/h/d 兩種一樣，碰撞與吸音計算不受影響
+var DETAIL_MODE = 'fine';
+function setDetailMode(m) { DETAIL_MODE = m === 'simple' ? 'simple' : 'fine'; }
 function at(mesh, x, y, z) { mesh.position.set(x, y, z); return mesh; }
 function cyl(r1, r2, h, m, seg) {
   var g = new THREE.CylinderGeometry(r1, r2, h, seg || 12);
@@ -824,7 +845,7 @@ BUILD.floor = function (it, G) {
   if (it.tex === 'tile') {
     var t = tileTex(it.color || '#ecebe6', '#bdb9b0');
     t.repeat.set(it.w / (it.tile || 0.8), it.d / (it.tile || 0.8));
-    m = mat(it.color ? '#ffffff' : '#ffffff', { map: t });
+    m = mat(it.color ? '#ffffff' : '#ffffff', { map: t, k: 'tile' });
   } else m = mat(it.color || '#dddddd');
   var g = new THREE.PlaneGeometry(it.w, it.d);
   g.rotateX(-Math.PI / 2);
@@ -869,12 +890,12 @@ BUILD.glass = function (it, G) {
   var w = it.w, h = it.h, sill = it.sill || 0.08, top = it.band ? Math.min(it.band, h) : h;
   var tr = it.tr != null ? it.tr : Math.min(h - 0.1, 2.35), trH = it.trH || 0.05;
   var fc = it.frame || '#6b6862';
-  var gm = mat(it.frosted ? '#e8ecec' : '#bcd3d8', { opacity: it.frosted ? 0.7 : 0.28, side: THREE.DoubleSide });
+  var gm = mat(it.frosted ? '#e8ecec' : '#bcd3d8', { opacity: it.frosted ? 0.7 : 0.28, side: THREE.DoubleSide, k: it.frosted ? null : 'glass' });
   if (sill > 0.1) G.add(boxMesh(w, sill, 0.1, it.panel || '#e9e7e0'));
   var pane = new THREE.Mesh(new THREE.PlaneGeometry(w, top - sill), gm);
   pane.position.y = sill + (top - sill) / 2;
   G.add(pane);
-  var fm = mat(fc);
+  var fm = mat(fc, { k: 'metal' });
   G.add(at(boxMesh(w, 0.05, 0.08, fm), 0, sill, 0));
   G.add(at(boxMesh(w, trH, 0.08, fm), 0, tr, 0));
   G.add(at(boxMesh(w, 0.05, 0.08, fm), 0, top - 0.05, 0));
@@ -898,15 +919,15 @@ BUILD.glass = function (it, G) {
 
 BUILD.woodwall = function (it, G) {
   var cw = it.center || 0;
-  if (!cw) { var t = slatTex(); t.repeat.set(it.w / 0.5, 1); G.add(boxMesh(it.w, it.h, 0.1, [mat('#6b4428'), mat('#6b4428'), mat('#6b4428'), mat('#6b4428'), mat('#ffffff', { map: t }), mat('#6b4428')])); return; }
+  if (!cw) { var t = slatTex(); t.repeat.set(it.w / 0.5, 1); var sw = mat('#6b4428', { k: 'wood' }); G.add(boxMesh(it.w, it.h, 0.1, [sw, sw, sw, sw, mat('#ffffff', { map: t, k: 'wood' }), sw])); return; }
   // 2026-12-08：分三段。兩翼是棕色橫條木，中間是深灰褐色橫向波浪浮雕、往前凸一層板厚
-  var ww = (it.w - cw) / 2, side = mat('#6b4428'), cs = mat('#5a5048');
+  var ww = (it.w - cw) / 2, side = mat('#6b4428', { k: 'wood' }), cs = mat('#5a5048', { k: 'wood' });
   [-1, 1].forEach(function (k) {
     var t = slatTexH('#8a5a36', '#a06c43'); t.repeat.set(ww / 0.6, it.h / 0.6);
-    G.add(at(boxMesh(ww, it.h, 0.1, [side, side, side, side, mat('#ffffff', { map: t }), side]), k * (cw + ww) / 2, 0, 0));
+    G.add(at(boxMesh(ww, it.h, 0.1, [side, side, side, side, mat('#ffffff', { map: t, k: 'wood' }), side]), k * (cw + ww) / 2, 0, 0));
   });
   var tc = slatTexH('#5f554c', '#6e645a'); tc.repeat.set(cw / 0.6, it.h / 0.3);
-  G.add(at(boxMesh(cw, it.h, 0.1 + 2 * (it.centerOut || 0.03), [cs, cs, cs, cs, mat('#ffffff', { map: tc }), cs]), 0, 0, 0));
+  G.add(at(boxMesh(cw, it.h, 0.1 + 2 * (it.centerOut || 0.03), [cs, cs, cs, cs, mat('#ffffff', { map: tc, k: 'wood' }), cs]), 0, 0, 0));
 };
 function slatTexH(c1, c2) {
   return canvasTex(128, function (x, s) {
@@ -916,18 +937,18 @@ function slatTexH(c1, c2) {
 }
 
 BUILD.cross = function (it, G) {
-  var m = mat('#d6d6d2');
+  var m = mat('#d6d6d2', { k: 'chrome' });
   G.add(at(boxMesh(0.12, it.h, 0.08, m), 0, 0, 0));
   G.add(at(boxMesh(it.w, 0.12, 0.08, m), 0, it.h * 0.68, 0));
 };
 
 BUILD.door = function (it, G) {
   if (it.glassDoor) { BUILD.glass({ w: it.w, h: it.h, frame: '#8d8a83' }, G); return; }
-  G.add(boxMesh(it.w, it.h, 0.05, '#9a5a2e'));
-  G.add(at(boxMesh(it.w + 0.1, 0.06, 0.07, '#8a4f27'), 0, it.h, 0));
+  G.add(boxMesh(it.w, it.h, 0.05, mat('#9a5a2e', { k: 'wood' })));
+  G.add(at(boxMesh(it.w + 0.1, 0.06, 0.07, mat('#8a4f27', { k: 'wood' })), 0, it.h, 0));
   // 門把在活動邊：hinge 'E' 表示鉸鏈在東側（rot 0 時 +x 為東），門把畫在西側
   var kx = (it.w / 2 - 0.1) * (it.hinge === 'E' ? -1 : 1);
-  G.add(at(boxMesh(0.03, 0.03, 0.12, '#d4b25c'), kx, 1.0, 0));
+  G.add(at(boxMesh(0.03, 0.03, 0.12, mat('#d4b25c', { k: 'metal' })), kx, 1.0, 0));
 };
 
 BUILD.cabinet = function (it, G) {
@@ -965,10 +986,10 @@ function shapeOf(pts) {
   for (var i = 1; i < pts.length; i++) s.lineTo(pts[i][0], -pts[i][1]);
   return s;
 }
-function prismOf(pts, height, top, side) {
+function prismOf(pts, height, top, side, k) {
   var g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth: height, bevelEnabled: false });
   g.rotateX(-Math.PI / 2);
-  return new THREE.Mesh(g, [mat(top), mat(side)]);
+  return new THREE.Mesh(g, [mat(top, { k: k }), mat(side, { k: k })]);
 }
 // 凸多邊形內縮：每條邊可給不同內縮量（背牆那條給 0）
 function insetConvex(pts, ds) {
@@ -996,7 +1017,7 @@ BUILD.poly = function (it, G) {
   if (it.tex === 'tile') {
     var t = tileTex(it.color || '#ecebe6', '#bdb9b0');
     t.repeat.set(1 / (it.tile || 0.8), 1 / (it.tile || 0.8));
-    m = mat('#ffffff', { map: t });
+    m = mat('#ffffff', { map: t, k: 'tile' });
   } else m = mat(it.color || '#dddddd');
   var g = new THREE.ShapeGeometry(shapeOf(it.pts));
   g.rotateX(-Math.PI / 2);
@@ -1010,8 +1031,8 @@ BUILD.stage = function (it, G) {
   var noStep = it.noStep || [it.backEdge];
   var ds = it.pts.map(function (_, i) { return noStep.indexOf(i) >= 0 ? 0 : (it.stepW || 0); });
   var main = it.main || insetConvex(it.pts, ds); // 有明確主平台輪廓就用它（斜前緣前階只做一段，不是凸多邊形內縮做得出來的）
-  G.add(prismOf(it.pts, it.stepH || 0.2, '#c9a87f', '#9f744b'));
-  G.add(prismOf(main, it.h, '#cfae84', '#a97c52'));
+  G.add(prismOf(it.pts, it.stepH || 0.2, '#c9a87f', '#9f744b', 'wood'));
+  G.add(prismOf(main, it.h, '#cfae84', '#a97c52', 'wood'));
   G.userData.main = main;
 };
 
@@ -1164,7 +1185,7 @@ function buildAcoustic(info, mode, plan) {
 }
 
 BUILD.fan = function (it, G) {
-  var m = mat('#5a5752');
+  var m = mat('#5a5752', { k: 'metal' });
   G.add(at(cyl(0.012, 0.012, 0.45, m, 6), 0, 0.05, 0));
   G.add(at(cyl(0.1, 0.1, 0.1, m), 0, 0, 0));
   for (var i = 0; i < 5; i++) {
@@ -1207,8 +1228,8 @@ function chairParts() {
 
 BUILD.chair = function (it, G) {
   var c = chairParts();
-  G.add(new THREE.Mesh(c.shell, mat(it.color || '#d9d4c8')));
-  G.add(new THREE.Mesh(c.legs, mat('#2d2b29')));
+  G.add(new THREE.Mesh(c.shell, mat(it.color || '#d9d4c8', { k: 'plastic' })));
+  G.add(new THREE.Mesh(c.legs, mat('#2d2b29', { k: 'metal' })));
 };
 
 // 座位區塊內每張椅子的相對位置與朝向。arcR 有值時每排是以前方一點為圓心的弧（扇形座位）
@@ -1225,8 +1246,8 @@ function seatPositions(it) {
 
 BUILD.seatblock = function (it, G) {
   var c = chairParts(), P = seatPositions(it), n = P.length;
-  var a = new THREE.InstancedMesh(c.shell, mat(it.color || '#d9d4c8'), n);
-  var b = new THREE.InstancedMesh(c.legs, mat('#2d2b29'), n);
+  var a = new THREE.InstancedMesh(c.shell, mat(it.color || '#d9d4c8', { k: 'plastic' }), n);
+  var b = new THREE.InstancedMesh(c.legs, mat('#2d2b29', { k: 'metal' }), n);
   var m = new THREE.Matrix4(), rm = new THREE.Matrix4();
   var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   P.forEach(function (p, k) {
@@ -1252,8 +1273,11 @@ BUILD.seatblock = function (it, G) {
 BUILD.speaker = function (it, G) {
   var w = it.w, h = it.h, d = it.d, t = (it.tilt || 0) * D2R;
   var B = new THREE.Group();
-  B.add(at(boxMesh(w, h, d, '#1d1d1d'), 0, -h / 2, 0));
-  B.add(at(boxMesh(w * 0.9, h * 0.86, 0.01, '#3b3b3b'), 0, -h / 2 + h * 0.07, d / 2 + 0.002));
+  if (DETAIL_MODE === 'fine' && it.src !== 'guess') speakerBodyFine(B, it);
+  else {
+    B.add(at(boxMesh(w, h, d, '#1d1d1d'), 0, -h / 2, 0));
+    B.add(at(boxMesh(w * 0.9, h * 0.86, 0.01, '#3b3b3b'), 0, -h / 2 + h * 0.07, d / 2 + 0.002));
+  }
   if (it.role === 'FOH' || it.role === 'FF' || it.role === 'SIDE' || it.role === 'MID') {
     // 指向提示：前方一小段淡色線，隨俯仰角轉動，不匯出
     var l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, d / 2), new THREE.Vector3(0, 0, d / 2 + 1.2)]), new THREE.LineBasicMaterial({ color: 0xc9772b }));
@@ -1305,20 +1329,58 @@ BUILD.projector = function (it, G) {
   G.add(at(cyl(0.015, 0.015, 0.4, '#555', 6), 0, 0.14, 0));
 };
 
+// 電子鼓（2026-12-10 改畫法；舊版畫成原聲鼓：大鼓桶、金色銅鈸，與現場不符）
+// 依據影格 g0610（往北看）與 g0088：鍍鉻管架、黑色網面鼓墊、黑色橡膠鈸、鼓架上掛音源機、大鼓是小型踏板塔，地上灰地毯。
+// 鼓手坐北面南（−z 往 +z）。鼓架腳位沿用 12-08 影片量測：踏板座 (17.29, 3.27)、前柱 (17.62, 3.48)、(18.25, 2.80)，
+// 換成本地座標約 (−0.11, 0.39)、(0.22, 0.60)、(0.85, −0.08)；右前柱 x 在 ±0.3 誤差內收進地毯 0.75。廠牌型號未知，鼓墊數量照常見五鼓三鈸
 BUILD.drums = function (it, G) {
-  var metal = mat('#a9aaa8'), pad = mat('#2b2b2b'), cym = mat('#c9b27a');
-  G.add(at(boxMesh(1.6, 0.01, 1.4, '#6e6e6e'), 0, 0, 0)); // 地毯
-  var kick = cyl(0.26, 0.26, 0.4, pad); kick.rotation.x = Math.PI / 2; kick.position.set(0, 0.28, 0.1); G.add(kick);
-  [[-0.35, 0.62, 0.15, 0.17], [0.15, 0.78, 0.18, 0.13], [-0.15, 0.78, 0.18, 0.13], [0.42, 0.55, -0.05, 0.19]].forEach(function (t) {
-    G.add(at(cyl(t[3], t[3], 0.08, pad), t[0], t[1], t[2]));
-    G.add(at(cyl(0.01, 0.01, t[1], metal, 6), t[0], 0, t[2]));
-  });
-  [[-0.6, 1.2, 0.3, 0.2], [0.55, 1.35, 0.35, 0.24], [-0.4, 1.0, 0.25, 0.18]].forEach(function (c) {
-    G.add(at(cyl(c[3], c[3], 0.01, cym, 20), c[0], c[1], c[2]));
-    G.add(at(cyl(0.01, 0.01, c[1], metal, 6), c[0], 0, c[2]));
-  });
-  G.add(at(cyl(0.18, 0.18, 0.04, pad), 0, 0.55, -0.45));
-  G.add(at(cyl(0.02, 0.02, 0.55, metal, 6), 0, 0, -0.45));
+  var chrome = mat('#c9cbcd', { k: 'chrome' }), rim = mat('#1c1c1c', { k: 'plastic' }), mesh = mat('#3d3e40', { k: 'rubber' }), rub = mat('#181818', { k: 'rubber' });
+  G.add(at(boxMesh(1.6, 0.01, 1.4, mat('#6e6e6e', { k: 'rubber' })), 0, 0, 0)); // 地毯
+  function tube(a, b, r) {   // 兩點之間一根管
+    var va = new THREE.Vector3(a[0], a[1], a[2]), vb = new THREE.Vector3(b[0], b[1], b[2]), L = va.distanceTo(vb);
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(r || 0.019, r || 0.019, L, 10), chrome);
+    m.position.copy(va).add(vb).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize());
+    G.add(m);
+  }
+  function pad(x, y, z, r, tilt) {   // 網面鼓墊：黑框＋深灰網面，朝鼓手傾斜（tilt 度）
+    var P = new THREE.Group(); P.position.set(x, y, z); P.rotation.x = -(tilt || 0) * D2R;
+    P.add(at(cyl(r, r, 0.065, rim, 24), 0, -0.065, 0));
+    P.add(at(cyl(r * 0.92, r * 0.92, 0.004, mesh, 24), 0, 0, 0));
+    G.add(P);
+  }
+  function cymbal(x, y, z, r, tilt) {
+    var c = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.12, r, 0.02, 24), rub);
+    c.position.set(x, y, z); c.rotation.x = -(tilt || 0) * D2R; G.add(c);
+  }
+  // 鼓架：左腳、前中腳、右腳三根立柱，前橫桿在 0.72
+  var L = [-0.55, 0, 0.30], C = [0.18, 0, 0.56], R = [0.74, 0, -0.05], hy = 0.72;
+  [L, C, R].forEach(function (p) { tube(p, [p[0], 0.98, p[2]]); tube([p[0] - 0.12, 0.012, p[2]], [p[0] + 0.12, 0.012, p[2]], 0.012); });
+  tube([L[0], hy, L[2]], [C[0], hy, C[2]]); tube([C[0], hy, C[2]], [R[0], hy, R[2]]);
+  // 鼓墊：小鼓（自己的支架）、兩顆通鼓掛在前橫桿、落地通鼓在右
+  pad(-0.14, 0.64, 0.02, 0.15, 10); tube([-0.14, 0, 0.02], [-0.14, 0.56, 0.02], 0.012);
+  pad(-0.20, 0.86, 0.30, 0.12, 22); tube([-0.20, 0.80, 0.30], [-0.15, hy, 0.43], 0.012);
+  pad(0.14, 0.86, 0.30, 0.12, 22); tube([0.14, 0.80, 0.30], [0.16, hy, 0.48], 0.012);
+  pad(0.50, 0.66, 0.06, 0.14, 12); tube([0.50, 0.60, 0.06], [0.62, hy, 0.12], 0.012);
+  // 大鼓踏板塔：底板＋立塔，鼓面朝鼓手；前方踏板
+  G.add(at(boxMesh(0.32, 0.02, 0.36, rim), -0.10, 0.01, 0.34));
+  var kp = cyl(0.13, 0.13, 0.05, rim, 24); kp.rotation.x = Math.PI / 2; kp.position.set(-0.10, 0.22, 0.38); G.add(kp);
+  var kf = cyl(0.12, 0.12, 0.004, mesh, 24); kf.rotation.x = Math.PI / 2; kf.position.set(-0.10, 0.22, 0.355); G.add(kf);
+  G.add(at(boxMesh(0.06, 0.38, 0.06, rim), -0.10, 0.02, 0.42));
+  G.add(at(boxMesh(0.1, 0.03, 0.26, chrome), -0.10, 0.02, 0.17));
+  // 踩鈸：獨立支架＋上下兩片
+  tube([-0.46, 0, 0.06], [-0.46, 0.86, 0.06], 0.012); cymbal(-0.46, 0.86, 0.06, 0.17, 0); cymbal(-0.46, 0.84, 0.06, 0.17, 0);
+  G.add(at(boxMesh(0.1, 0.03, 0.24, chrome), -0.46, 0.02, -0.08));
+  // 吊鈸（左）、疊音鈸（右）掛在立柱頂的懸臂
+  tube([L[0], 0.98, L[2]], [-0.50, 1.18, 0.44], 0.012); cymbal(-0.50, 1.20, 0.44, 0.19, 14);
+  tube([R[0], 0.98, R[2]], [0.56, 1.06, 0.22], 0.012); cymbal(0.56, 1.08, 0.22, 0.22, 10);
+  // 音源機掛在左立柱，面板朝鼓手
+  var mod = boxMesh(0.24, 0.15, 0.07, rim); mod.position.set(L[0] + 0.02, 0.86, L[2] - 0.05); mod.rotation.x = -0.35; G.add(mod);
+  var scr = boxMesh(0.08, 0.04, 0.004, mat('#20303c', { k: 'screen', emissive: '#16324a', ei: 0.6 })); scr.position.set(L[0] + 0.02, 0.95, L[2] - 0.09); scr.rotation.x = -0.35; G.add(scr);
+  // 鼓椅
+  G.add(at(cyl(0.17, 0.17, 0.08, rim, 20), 0, 0.5, -0.42));
+  G.add(at(cyl(0.02, 0.02, 0.5, chrome, 8), 0, 0, -0.42));
+  [0, 2.09, 4.19].forEach(function (a) { tube([0, 0.2, -0.42], [0.22 * Math.cos(a), 0, -0.42 + 0.22 * Math.sin(a)], 0.01); });
 };
 
 BUILD.keyboard = function (it, G) {
@@ -1331,21 +1393,21 @@ BUILD.keyboard = function (it, G) {
 };
 
 BUILD.musicstand = function (it, G) {
-  var m = mat('#222');
+  var m = mat('#222', { k: 'metal' });
   G.add(at(cyl(0.2, 0.2, 0.01, m, 3), 0, 0.02, 0));
   G.add(at(cyl(0.01, 0.01, 1.05, m, 6), 0, 0, 0));
   var desk = boxMesh(0.5, 0.35, 0.01, m); desk.position.set(0, 1.0, 0.03); desk.rotation.x = -0.35; G.add(desk);
 };
 
 BUILD.micstand = function (it, G) {
-  var m = mat('#222');
+  var m = mat('#222', { k: 'metal' });
   G.add(at(cyl(0.22, 0.22, 0.01, m, 3), 0, 0.02, 0));
   G.add(at(cyl(0.01, 0.01, 1.45, m, 6), 0, 0, 0));
   G.add(at(boxMesh(0.03, 0.03, 0.18, '#555'), 0, 1.45, 0.08));
 };
 
 BUILD.easel = function (it, G) {
-  var w = mat('#c59a63');
+  var w = mat('#c59a63', { k: 'wood' });
   var a = boxMesh(0.04, 1.7, 0.04, w); a.rotation.z = 0.12; a.position.set(-0.22, 0, 0); G.add(a);
   var b = boxMesh(0.04, 1.7, 0.04, w); b.rotation.z = -0.12; b.position.set(0.22, 0, 0); G.add(b);
   var c = boxMesh(0.04, 1.6, 0.04, w); c.rotation.x = -0.3; c.position.set(0, 0, -0.1); G.add(c);
@@ -1357,7 +1419,7 @@ BUILD.table = function (it, G) {
   if (it.round) top = at(cyl(it.w / 2, it.w / 2, 0.03, it.color || '#e8e4da', 32), 0, it.h - 0.03, 0);
   else top = at(boxMesh(it.w, 0.03, it.d, it.color || '#e8e4da'), 0, it.h - 0.03, 0);
   G.add(top);
-  var lm = mat('#555');
+  var lm = mat('#555', { k: 'metal' });
   if (it.round) G.add(at(cyl(0.03, 0.03, it.h - 0.03, lm), 0, 0, 0));
   else [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { G.add(at(boxMesh(0.04, it.h - 0.03, 0.04, lm), s[0] * (it.w / 2 - 0.06), 0, s[1] * (it.d / 2 - 0.06))); });
 };
@@ -1369,10 +1431,170 @@ BUILD.person = function (it, G) {
   head.position.y = h - h * 0.065; G.add(head);
 };
 
+// ---- 精模（2026-12-10）：DETAIL_MODE 'fine' 時取代下列類型的畫法；外框照資料的 w/h/d 放一個不可見的點選盒，碰撞與選取外框和簡模相同 ----
+// 尺寸依據：specs-器材外型-2026-12-10.md（WING 原廠尺寸圖①；VRX932LAP、VRX918SP 原廠頁①；X32 側面、TL-1201、TCL 可視區未查到）
+var FINE = {};
+function hitBox(it, G) {
+  var m = new THREE.Mesh(new THREE.BoxGeometry(it.w, it.h, it.d).translate(0, it.h / 2, 0), new THREE.MeshBasicMaterial({ visible: false }));
+  m.userData.noExport = true; G.add(m);
+}
+var _perf = null;
+function perfTex(rw, rh) {   // 喇叭網罩、機櫃網門的沖孔貼圖（64 px，全部共用同一張畫布）
+  if (!_perf) _perf = canvasTex(64, function (x, s) {
+    x.fillStyle = '#2c2c2c'; x.fillRect(0, 0, s, s); x.fillStyle = '#0c0c0c';
+    for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++) { x.beginPath(); x.arc(i * 8 + 4 + (j % 2) * 4, j * 8 + 4, 2.4, 0, 7); x.fill(); }
+  });
+  var t = _perf.clone(); t.needsUpdate = true; t.repeat.set(rw / 0.05, rh / 0.05); return t;
+}
+// 斜面上的子群組：a、b 是側面 [z, y]，子物件用 (x, 法線, 沿斜面距離 s) 擺
+function slope(G, a, b) {
+  var S = new THREE.Group(); S.position.set(0, a[1], a[0]); S.rotation.x = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+  S.userData.len = Math.hypot(b[0] - a[0], b[1] - a[1]); G.add(S); return S;
+}
+// 控台側面擠出：prof 是 [z, y] 多邊形（前緣在 −z，操作者站 −z 面向 +z）
+function consoleBody(W, prof, m) {
+  var s = new THREE.Shape(); prof.forEach(function (p, i) { i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]); });
+  var g = new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(W / 2, 0, 0);
+  return new THREE.Mesh(g, m);
+}
+// 推桿列：secs 由操作者左手邊（+x）往右排，每段 [支數, 推桿帽顏色]；回傳每支的 x
+function faders(S, secs, pitch, gap, s0, travel, capCol) {
+  var n = secs.reduce(function (a, c) { return a + c[0]; }, 0), tot = n * pitch + (secs.length - 1) * gap, x = tot / 2 - pitch / 2, xs = [];
+  var slot = mat('#0b0b0b', { k: 'plastic' });
+  secs.forEach(function (sec, si) {
+    var cap = mat(sec[1] || capCol, { k: 'plastic' });
+    for (var i = 0; i < sec[0]; i++) {
+      S.add(at(boxMesh(0.004, 0.002, travel, slot), x, 0, s0 + travel / 2));
+      var pos = s0 + travel * (0.25 + 0.5 * ((i * 37 + si * 11) % 10) / 10);   // 推桿位置錯開，看得出是推桿
+      S.add(at(boxMesh(0.016, 0.014, 0.022, cap), x, 0, pos));
+      xs.push(x); x -= pitch;
+    }
+    x -= gap;
+  });
+  return xs;
+}
+function knobRow(S, xs, s, r, col) { var m = mat(col || '#1a1a1a', { k: 'plastic' }); xs.forEach(function (x) { S.add(at(cyl(r, r * 0.9, 0.016, m, 12), x, 0, s)); }); }
+function lcdRow(S, xs, s, w, cols) {
+  xs.forEach(function (x, i) { S.add(at(boxMesh(w, 0.002, 0.016, mat('#111', { k: 'screen', emissive: cols[i % cols.length], ei: 0.7 })), x, 0, s)); });
+}
+var CONSOLE_FINE = {
+  // WING：原廠尺寸圖（BE_0603-AFC_WING_DRW-Dimensional）寬 870、高 201、深 584，整片單一 14° 斜面，前緣高由三者推得約 56 mm。
+  // 10.1 吋觸控螢幕是可掀起的翻板，掀起會高出外框，這裡畫收合（平貼斜面）的狀態。推桿 24 支分 12＋8＋4（官網文字）
+  'Behringer WING': function (it, G) {
+    var W = it.w, D = it.d, H = it.h, hf = +(H - D * Math.tan(14 * D2R)).toFixed(3);   // v25 起資料外框就是原廠 0.87×0.584×0.201
+    G.add(consoleBody(W, [[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, hf]], mat('#26272a', { k: 'paint' })));
+    G.add(at(boxMesh(W, hf + 0.008, 0.05, mat('#141414', { k: 'rubber' })), 0, 0, -D / 2 + 0.025));   // 前緣扶手
+    var S = slope(G, [-D / 2, hf], [D / 2, H]);
+    S.add(at(boxMesh(W - 0.01, 0.002, S.userData.len - 0.06, mat('#1e1f22', { k: 'paint' })), 0, 0, 0.06 + (S.userData.len - 0.06) / 2));
+    var xs = faders(S, [[12], [8], [4]], 0.027, 0.045, 0.075, 0.11, '#d8d8d6');
+    lcdRow(S, xs, 0.205, 0.022, ['#3a7bd5', '#d5523a', '#3ad57a', '#d5c23a', '#9a3ad5']);
+    knobRow(S, xs.slice(0, 12), 0.245, 0.008); knobRow(S, xs.slice(20), 0.245, 0.008);
+    knobRow(S, xs.slice(0, 12).filter(function (_, i) { return i % 2 === 0; }), 0.36, 0.011);
+    var cx = (xs[12] + xs[19]) / 2;   // 螢幕在中段正上方
+    S.add(at(boxMesh(0.235, 0.004, 0.152, mat('#101010', { k: 'plastic' })), cx, 0, 0.42));
+    S.add(at(boxMesh(0.217, 0.002, 0.136, mat('#0f1a24', { k: 'screen', emissive: '#1d3d5c', ei: 0.55 })), cx, 0.004, 0.42));
+  },
+  // X32：原廠 X32.dxf 三視圖（2026-12-10 讀圖，①）：寬 899.5、含扶手深 538.9、最高 214.3、後緣 184.5 mm（含 15 mm 腳墊），
+  // 側視圖兩個角度標註 15°（推桿段）與 24°（上段）。轉折點位置由側視圖上緣輪廓取（扣掉推桿帽與旋鈕凸起，④ 讀圖誤差約 1 cm）。
+  // 推桿 25 支（16 輸入＋8 bus／DCA＋1 主推桿）、7 吋螢幕是原廠頁；銀灰面板照 g0088
+  'Behringer X32': function (it, G) {
+    var W = it.w, D = it.d, z = function (u) { return u - D / 2; };
+    var A = [z(0.085), 0.048], B = [z(0.335), 0.115], C = [z(0.50), 0.188];
+    G.add(consoleBody(W, [[z(0), 0], [z(D), 0], [z(D), 0.156], C, B, A, [z(0.065), 0.062], [z(0.02), 0.062], [z(0), 0.055]], mat('#2a2b2e', { k: 'paint' })));
+    G.add(at(boxMesh(W, 0.063, 0.065, mat('#1a1a1a', { k: 'rubber' })), 0, 0, z(0.0325)));   // 前緣扶手
+    var top = mat('#7f838a', { k: 'metal' });
+    var S1 = slope(G, A, B); S1.add(at(boxMesh(W - 0.01, 0.002, S1.userData.len, top), 0, 0, S1.userData.len / 2));
+    var xs = faders(S1, [[8], [8], [8, '#e0e0e0'], [1, '#d23b3b']], 0.029, 0.03, 0.03, 0.10, '#dcdcdc');
+    lcdRow(S1, xs.slice(0, 24), 0.17, 0.024, ['#3a7bd5', '#d5523a', '#3ad57a', '#d5c23a']);
+    knobRow(S1, xs.slice(0, 24), 0.21, 0.007);
+    var S2 = slope(G, B, C); S2.add(at(boxMesh(W - 0.01, 0.002, S2.userData.len, top), 0, 0, S2.userData.len / 2));
+    var kx = []; for (var i = 0; i < 6; i++) kx.push(0.4 - i * 0.05);
+    [0.03, 0.07, 0.11, 0.15].forEach(function (s) { knobRow(S2, kx, s, 0.011); });
+    S2.add(at(boxMesh(0.17, 0.004, 0.1, mat('#101010', { k: 'plastic' })), -0.1, 0, 0.1));
+    S2.add(at(boxMesh(0.154, 0.002, 0.086, mat('#0f1a24', { k: 'screen', emissive: '#1d3d5c', ei: 0.55 })), -0.1, 0.004, 0.1));
+    knobRow(S2, [-0.27, -0.32, -0.37], 0.06, 0.013); knobRow(S2, [-0.27, -0.32, -0.37], 0.13, 0.013);
+  }
+};
+FINE.console = function (it, G) {
+  var f = CONSOLE_FINE[it.model]; if (!f) { BUILD.console(it, G); return; }
+  f(it, G); hitBox(it, G);
+};
+// 喇叭精模：箱形、網罩外框、提把凹槽照原廠圖；沒有原廠圖的項目用通用值。外框（點選與碰撞）仍是資料 w/h/d 的直角盒
+// VRX932LAP：JBL 官方 VRX932LAP_3D_FACES.dxf（①）正面高 347、背面 229 mm，上下各收 7.5°（陣列夾角 15°），寬度前後相同
+// VRX918S／SP：JBL VRX918S-3D-FACES.dxf（①）直角箱；正面網罩左右各內縮 38、上下 18 mm；側面提把凹槽離地 350–432、前後在離前緣 306–420 mm
+// TL-1201：TL 系列手冊附錄 C（①）550×395×383、梯形箱、沖孔鋼網；梯形角手冊沒給數字，暫用每邊 10°（④）。梯形收在 395 那一軸
+var SPK_SHAPE = [
+  { re: /VRX932LAP/, axis: 'y', ang: 7.5, bs: 0.014, bt: 0.014 },
+  { re: /VRX918S/, bs: 0.038, bt: 0.018, pocket: { y0: 0.35, y1: 0.432, zf0: 0.306, zf1: 0.42 } },
+  { re: /TL-1201/, axis: 'm395', ang: 10, bs: 0.014, bt: 0.014 }
+];
+function speakerBodyFine(B, it) {
+  var w = it.w, h = it.h, d = it.d, paint = mat('#1c1c1c', { k: 'paint' }), S = {};
+  SPK_SHAPE.forEach(function (sp) { if (sp.re.test(it.model || '')) S = sp; });
+  var axis = S.axis === 'm395' ? (Math.abs(w - 0.395) < Math.abs(h - 0.395) ? 'x' : 'y') : S.axis, r = 0.014, df = d / 2 - r;
+  var body;
+  if (axis === 'y') {
+    var hb = h - 2 * d * Math.tan(S.ang * D2R), sh = new THREE.Shape();
+    sh.moveTo(-d / 2, -hb / 2); sh.lineTo(df, -h / 2); sh.lineTo(df, h / 2); sh.lineTo(-d / 2, hb / 2);
+    var g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(w / 2, 0, 0);
+    body = new THREE.Mesh(g, paint);
+  } else if (axis === 'x') {
+    var wb = w - 2 * d * Math.tan(S.ang * D2R);
+    var g2 = new THREE.ExtrudeGeometry(shapeOf([[-w / 2, df], [w / 2, df], [wb / 2, -d / 2], [-wb / 2, -d / 2]]), { depth: h, bevelEnabled: false });
+    g2.rotateX(-Math.PI / 2); g2.translate(0, -h / 2, 0); body = new THREE.Mesh(g2, paint);
+  } else body = at(boxMesh(w, h, d - r, paint), 0, -h / 2, -r / 2);
+  B.add(body);
+  var lip = mat('#141414', { k: 'paint' }), zf = d / 2 - r / 2, bs = S.bs || 0.014, bt = S.bt || 0.014;
+  B.add(at(boxMesh(w, bt, r, lip), 0, h / 2 - bt, zf)); B.add(at(boxMesh(w, bt, r, lip), 0, -h / 2, zf));
+  B.add(at(boxMesh(bs, h, r, lip), -w / 2 + bs / 2, -h / 2, zf)); B.add(at(boxMesh(bs, h, r, lip), w / 2 - bs / 2, -h / 2, zf));
+  var gw = w - 2 * bs, gh = h - 2 * bt;
+  var gr = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), mat('#ffffff', { map: perfTex(gw, gh), k: 'grille' }));
+  gr.position.set(0, 0, d / 2 - 0.009); B.add(gr);
+  var pocket = mat('#090909', { k: 'rubber' });
+  if (S.pocket) {
+    var P = S.pocket, ph = P.y1 - P.y0, pl = P.zf1 - P.zf0;
+    [-1, 1].forEach(function (k) { B.add(at(boxMesh(0.006, ph, pl, pocket), k * (w / 2 - 0.002), -h / 2 + P.y0, d / 2 - (P.zf0 + P.zf1) / 2)); });
+  } else if (axis !== 'x') [-1, 1].forEach(function (k) { B.add(at(boxMesh(0.006, Math.min(0.05, h * 0.15), Math.min(0.14, d * 0.3), pocket), k * (w / 2 - 0.002), -0.025, -0.02)); });
+  if (/JBL/.test(it.model || '')) B.add(at(boxMesh(0.07, 0.02, 0.004, mat('#d0d0d0', { k: 'metal' })), w / 2 - bs - 0.05, -h / 2 + bt + 0.012, d / 2 - 0.005));
+}
+// 舞台機櫃（照片 g0610）：黑色機櫃、前方沖孔網門看得到裡面的機器、右側把手、底下四顆輪子。內部機器數量與高度是示意
+FINE.rack = function (it, G) {
+  var w = it.w, h = it.h, d = it.d, cw = 0.07, paint = mat('#1b1b1d', { k: 'paint' });
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) {
+    var x = s[0] * (w / 2 - 0.05), z = s[1] * (d / 2 - 0.05);
+    G.add(at(boxMesh(0.03, 0.035, 0.05, mat('#555', { k: 'metal' })), x, 0.035, z));
+    var wh = cyl(0.03, 0.03, 0.025, mat('#222', { k: 'rubber' }), 14); wh.rotation.z = Math.PI / 2; wh.position.set(x + 0.012, 0.03, z); G.add(wh);
+  });
+  G.add(at(boxMesh(w, h - cw, d - 0.03, paint), 0, cw, -0.015));
+  var zf = d / 2 - 0.015, fr = mat('#141416', { k: 'paint' }), ft = 0.035;
+  G.add(at(boxMesh(w, ft, 0.03, fr), 0, h - ft, zf)); G.add(at(boxMesh(w, ft, 0.03, fr), 0, cw, zf));
+  G.add(at(boxMesh(ft, h - cw, 0.03, fr), -w / 2 + ft / 2, cw, zf)); G.add(at(boxMesh(ft, h - cw, 0.03, fr), w / 2 - ft / 2, cw, zf));
+  var dw = w - 2 * ft, dh = h - cw - 2 * ft;
+  var door = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), mat('#ffffff', { map: perfTex(dw, dh), k: 'grille', opacity: 0.38, side: THREE.DoubleSide }));
+  door.position.set(0, cw + ft + dh / 2, d / 2 - 0.01); G.add(door);
+  G.add(at(boxMesh(0.015, 0.16, 0.025, mat('#8a8a8a', { k: 'metal' })), w / 2 - ft - 0.03, cw + dh * 0.55, d / 2 - 0.01));
+  var U = 0.0445, y = h - ft - 0.02, cols = ['#3d4046', '#4d5158', '#34373c'], leds = ['#38d26a', '#3a8bd5', '#d5a33a'];
+  [2, 1, 1, 3, 1, 2, 1, 2, 1, 3].forEach(function (n, i) {
+    var uh = n * U - 0.004; y -= n * U; if (y < cw + ft + 0.02) return;
+    G.add(at(boxMesh(dw - 0.04, uh, 0.02, mat(cols[i % 3], { k: 'paint' })), 0, y, d / 2 - 0.06));
+    G.add(at(boxMesh(0.008, 0.008, 0.004, mat('#111', { emissive: leds[i % 3], ei: 1 })), -dw / 2 + 0.05, y + uh / 2, d / 2 - 0.048));
+  });
+  hitBox(it, G);
+};
+// 提詞電視：薄面板＋背後主機盒、窄邊框、亮面螢幕。型號尺寸未核（量測表第 56 列），外框沿用資料值
+FINE.tv = function (it, G) {
+  var w = it.w, h = it.h, d = it.d, blk = mat('#121212', { k: 'paint' });
+  G.add(at(boxMesh(w, h, 0.03, blk), 0, 0, d / 2 - 0.015));
+  G.add(at(boxMesh(w * 0.55, h * 0.5, d - 0.03, blk), 0, h * 0.25, -0.015));
+  G.add(at(boxMesh(w - 0.02, h - 0.03, 0.003, mat('#0d1013', { k: 'screen' })), 0, 0.02, d / 2 + 0.0005));
+  if (it.hangTo && it.hangTo > (it.y || 0) + it.h) G.add(at(cyl(0.025, 0.025, it.hangTo - (it.y || 0) - it.h, mat('#2b2b2b', { k: 'metal' }), 8), 0, it.h, -it.d / 2 - 0.03));
+  hitBox(it, G);
+};
+
 // 建出一個物件
 function buildItem(it) {
   var G = new THREE.Group();
-  var fn = BUILD[it.type] || BUILD.box;
+  var fn = (DETAIL_MODE === 'fine' && it.src !== 'guess' && FINE[it.type]) || BUILD[it.type] || BUILD.box;
   fn(it, G);
   G.position.set(it.x || 0, it.y || 0, it.z || 0);
   G.rotation.y = (it.rot || 0) * D2R;
@@ -1939,11 +2161,11 @@ function beamLines(prj, scr) {
 <script>
 // 核心：狀態、場景、相機、點選拖曳、量測、聆聽點、存讀檔
 var App = (function () {
-  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 23;
+  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 25;
   var CUT_TYPES = { column: 1, door: 1, cabinet: 1, woodwall: 1 };
   var A = { state: null, sel: null, view: 'orbit', tool: 'select', listen: null, lock: true, lockSeat: true, snap: true, showCeil: true, acoustic: 'off', acScope: 'all', drumOpt: 'now', drumRiser: 0.2, drumBeams: true };
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
-  var hemi, sun, fill, inLight, LS_RENDER = 'hall3d.render';
+  var hemi, sun, fill, inLight, LS_RENDER = 'hall3d.render', LS_DETAIL = 'hall3d.detail';
   var acCeil = null, acWall = null, acInfo = null, AC_FRONT_Z = 4.0; // 吸音提案疊加層：不進存檔、不進 GLB
   var drumG = null, drumInfo = null, drumHideIds = []; // 鼓區方案疊加層：不進存檔、不進 GLB；drumHideIds＝方案啟用時畫面上藏起來的物件（鼓組，鼓屏方案另含台上機櫃）
   var canvas, stageEl, tipEl, hudEl;
@@ -2091,6 +2313,20 @@ var App = (function () {
         return i;
       });
     }
+    // v24（2026-12-10）：X-32 朝向改正。控台慣例是操作者在本地 −z（WING rot 180 操作者在南側即此慣例）；
+    // g0088 近看推桿區朝西，所以 rot 應為 90，舊值 −90 讓背面朝西。只改仍是舊預設值的存檔
+    if (st.v < 24) st.items.forEach(function (i) { if (i.id === 'p_x32' && i.rot === -90) i.rot = 90; });
+    // v25（2026-12-10）：外框換原廠尺寸。只改仍是舊預設外框的物件：WING 0.87×0.584×0.201、X-32 0.9×0.539×0.214（X32.dxf）、
+    // 提詞電視 75P725 1.677×0.973×0.087（底緣 1.205 不動，z 跟著半深改）
+    if (st.v < 25) {
+      var fr25 = buildDefaultItems(st.P), same = function (i, w, d, h) { return Math.abs(i.w - w) < 1e-6 && Math.abs(i.d - d) < 1e-6 && Math.abs(i.h - h) < 1e-6; };
+      st.items = st.items.map(function (i) {
+        var f = fr25.filter(function (j) { return j.id === i.id; })[0]; if (!f) return i;
+        if ((i.id === 'p_wing' || i.id === 'p_x32') && same(i, 0.9, 0.6, 0.2)) { i.w = f.w; i.d = f.d; i.h = f.h; i.note = f.note; }
+        if (i.id === 'v_tv' && same(i, 1.77, 0.08, 1.02)) { i.w = f.w; i.d = f.d; i.h = f.h; i.z = f.z; i.name = f.name; i.note = f.note; }
+        return i;
+      });
+    }
     st.items = st.items.concat(buildArch(st.P));
     st.v = STATE_V;
     return st;
@@ -2202,11 +2438,38 @@ var App = (function () {
       inLight.intensity = 0;
     }
     sun.target.position.copy(c); sun.target.updateMatrixWorld();
+    scene.environment = cx ? envMap() : null;
+  }
+  // 環境貼圖（2026-12-10 精修）：金屬、玻璃、螢幕要有東西可反射，否則金屬度高會變暗棕（會幕工具的教訓）。
+  // 用簡化的室內盒子生成：白牆、深色樓板、米色地磚，南東兩面亮窗、天花幾條燈帶。只生成一次；材質吃多少由 scene.js 的 MAT_KIND.e 決定，沒分級的材質是 0
+  var _env = null;
+  function envMap() {
+    if (_env) return _env;
+    var es = new THREE.Scene(), side = THREE.BackSide;
+    function face(w, h, col, pos, rotY, rotX) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      m.position.set(pos[0], pos[1], pos[2]); m.rotation.y = rotY || 0; m.rotation.x = rotX || 0; es.add(m);
+    }
+    var room = new THREE.Mesh(new THREE.BoxGeometry(24, 4, 14), [
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.61, 0.58), side: side }), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.61, 0.58), side: side }),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.06, 0.08, 0.07), side: side }), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.53, 0.49), side: side }),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 0.59, 0.56), side: side }), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 0.59, 0.56), side: side })]);
+    es.add(room);
+    var win = new THREE.Color(2.6, 2.6, 2.5), lamp = new THREE.Color(3.2, 3.0, 2.7);
+    face(16, 1.6, win, [0, 0.2, 6.95]);                      // 南窗
+    face(10, 2.2, win, [11.95, -0.2, 2], -Math.PI / 2);       // 東窗
+    [-6, -2, 2, 6].forEach(function (x) { face(0.5, 6, lamp, [x, 1.95, 0], 0, Math.PI / 2); });  // 天花燈帶
+    face(6, 3, new THREE.Color(0.85, 0.84, 0.8), [0, 1.9, -3], 0, Math.PI / 2);                    // 白色弧形天花
+    var pm = new THREE.PMREMGenerator(renderer);
+    _env = pm.fromScene(es, 0.03).texture; pm.dispose();
+    return _env;
   }
   function shadowize(it, g) {
     var cast = A.render !== 'orig' && !(it.g === 'ceil' || it.type === 'wall' || it.type === 'glass' || (it.arch && CUT_TYPES[it.type]));
     g.traverse(function (o) { if (o.isMesh) { o.castShadow = cast; o.receiveShadow = A.render !== 'orig'; } });
   }
+  // 器材外型簡模／精模（2026-12-10）：只影響畫面，不存進配置
+  A.setDetail = function (m) { A.detail = m; lsSet(LS_DETAIL, m); setDetailMode(m); rebuildAll(); };
   A.setRender = function (m) {
     A.render = m; lsSet(LS_RENDER, m); applyRender(); rebuildAll();
     scene.traverse(function (o) { if (o.material) [].concat(o.material).forEach(function (mm) { mm.needsUpdate = true; }); });
@@ -2301,7 +2564,7 @@ var App = (function () {
   // 重新載入會讓鼓區方案、吸音提案、聆聽點、量距離、工具、視角、天花板與鎖定這些只在記憶體裡的狀態一起回到預設；另存的配置保留
   A.resetAll = function () {
     lsSet(LS_CUR, JSON.stringify(defaultState()));
-    try { localStorage.removeItem(LS_RENDER); } catch (e) {}
+    try { localStorage.removeItem(LS_RENDER); localStorage.removeItem(LS_DETAIL); } catch (e) {}
     location.reload();
   };
 
@@ -2775,6 +3038,7 @@ var App = (function () {
     if (saved) { try { st = JSON.parse(saved); } catch (e) { st = null; } }
     A.state = st && st.items && st.P ? migrate(st) : defaultState();
     A.render = { orig: 1, codex: 1, codex2: 1 }[lsGet(LS_RENDER)] ? lsGet(LS_RENDER) : 'codex2';
+    A.detail = lsGet(LS_DETAIL) === 'simple' ? 'simple' : 'fine'; setDetailMode(A.detail);
     initScene(); applyRender(); rebuildAll(); A.commit();
     var P = hallDims(A.state.P); orbit.tx = P.L / 2; orbit.tz = P.W / 2; plan.cx = P.L / 2 - 1.5; plan.cz = P.W / 2;
     plan.zoom = P.W + 6;
@@ -3112,6 +3376,7 @@ var UI = (function () {
     });
     $('#optCeil').onchange = function (e) { App.showCeil = e.target.checked; };
     $('#optRender').onchange = function (e) { App.setRender(e.target.value); };
+    $('#optDetail').onchange = function (e) { App.setDetail(e.target.value); };
     $('#optAcoustic').onchange = function (e) { App.setAcoustic(e.target.value); };
     // 按視角鈕時提案若是關的，直接開成標色（實際樣貌刻意做得不顯眼，第一眼看範圍用標色）
     function acOn() { var s = $('#optAcoustic'); if (s.value === 'off') { s.value = 'mark'; App.setAcoustic('mark'); } }
@@ -3154,7 +3419,7 @@ var UI = (function () {
     $('#btnExportGlb').onclick = function () { var n = App.exportGlb(); U.msg('已匯出 GLB（' + (n / 1024 / 1024).toFixed(1) + ' MB）'); };
   }
 
-  U.init = function () { bind(); renderLib(); renderHelp(); App.init(); $('#optRender').value = App.render; };
+  U.init = function () { bind(); renderLib(); renderHelp(); App.init(); $('#optRender').value = App.render; $('#optDetail').value = App.detail; };
   return U;
 })();
 UI.init();
