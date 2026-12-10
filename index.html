@@ -585,10 +585,18 @@ function buildArch(P) {
   var N = function (px, py) { return mapPt(P, px, py); };
   // 2026-12-09 捲尺（2026-12-09 現場）：前檯厚 0.23、前檯內側到後牆東西兩端都是 1.07，後牆面 = 前檯正面 + 1.30（量測表第 1、2 列；照片 7709 前檯西端外側同樣量到 1.30）
   var zCF = N(774, 862)[1], zBW = +(zCF + 0.23 + 1.07).toFixed(3), zWin = +(11.90 + 0.465).toFixed(3);
-  seg('a_gS', '南側窗（東段）', [N(150, 822)[0], zWin], [N(600, 822)[0], zWin], { type: 'glass', h: Hg, src: 'est', note: '窗面 z 12.365 = 時鐘柱北面 11.90（影像級）＋柱凸出窗面 0.465（捲尺（2026-12-09 現場），量測表第 13 列）。12-09 影片 7730 與鹿頭壁柱交會給 12.28–12.36、12.32，一致到 9 cm 內。中央走道與鹿頭西側（第 14、15 列）留給影片再核；舊值 12.24 是掃地機地圖邊界' });
+  // 2026-12-10 窗頂與窗下（④ 照片估值，待捲尺）：南、東兩面由上往下都是「窗頂區塊 → 一排小氣窗（每格左右兩片）→ 橫框 → 大玻璃」。
+  // 比例取自 IMG_5837 2 同一格窗內的像素（區塊 24%、氣窗 9–10%、橫框 5%、大玻璃 61%），配南側窗下牆 0.45 換成公尺；
+  // 東側用 7708 第 13、15 秒，門高回推氣窗約 0.26，與南側一致。南側窗下牆 0.45 由 7730 第 6 秒兩塊空心磚（約 0.38）比出
+  var WIN_TOP = { band: 2.83, tr: 2.37, trH: 0.16, trSplit: true };
+  // 南側窗分格：時鐘柱東緣 → 鹿頭壁柱西緣 2 格，鹿頭壁柱東緣 → 東南角柱西緣 3 格（IMG_5837 2）
+  var gSa = N(150, 822)[0], gSb = N(600, 822)[0], gSc = (gSa + gSb) / 2, gSs = gSb > gSa ? 1 : -1;
+  var xCbE = 10.859 + 1.36 / 2, xPW = 15.406 - 1.26 / 2, xPE = 15.406 + 1.26 / 2, xSEw = N(120, 822)[0] - 0.84;
+  var gSm = [xCbE, (xCbE + xPW) / 2, xPW, xPE, xPE + (xSEw - xPE) / 3, xPE + 2 * (xSEw - xPE) / 3, xSEw].map(function (X) { return +((X - gSc) * gSs).toFixed(3); });
+  seg('a_gS', '南側窗（東段）', [N(150, 822)[0], zWin], [N(600, 822)[0], zWin], Object.assign({ type: 'glass', h: Hg, sill: 0.45, panel: '#f3f1eb', mulls: gSm, bandColor: '#8f8f8b', src: 'est' }, WIN_TOP, { note: '窗頂 2026-12-10（④ 照片估值，待捲尺）：平頂到 2.83 是灰色區塊（可能是捲簾停在氣窗上緣，也可能是封板），2.53–2.83 一排小氣窗、每格左右兩片，2.37–2.53 橫框，0.45–2.37 大玻璃，窗下牆 0.45。分格：鹿頭壁柱西側 2 格、東側 3 格。' + '窗面 z 12.365 = 時鐘柱北面 11.90（影像級）＋柱凸出窗面 0.465（捲尺（2026-12-09 現場），量測表第 13 列）。12-09 影片 7730 與鹿頭壁柱交會給 12.28–12.36、12.32，一致到 9 cm 內。12-09 B 段：影片 7730 第 9 秒（鹿頭壁柱西側約 x 13.5–14.3，相機朝西）以整磚四角做透視還原，窗下窄磚寬 0.18（0.15–0.21），若磚縫照前檯 z 11.30 每 0.8 一條，窗下踢腳板面約 z 12.28（12.25–12.31），比現值少約 8 cm；單一視角、磚縫相位沒在本片數到 11.30，旁證級，數值未改（第 14、15 列）；舊值 12.24 是掃地機地圖邊界' }));
   seg('a_wS', '南牆（控台與書櫃段）', [10.40, +(zBW + 0.09).toFixed(3)], [N(828, 810)[0], +(zBW + 0.09).toFixed(3)], { src: 'ok', note: '已確認，捲尺（2026-12-09 現場）：牆面 z = 前檯正面 11.284 + 前檯厚 0.23 + 內側到後牆 1.07 = 12.584，東西兩端一致（量測表第 1、2 列）。照片 7709 在前檯西端外側的地磚上，從鋁條轉角量到控台西南柱北面 1.30（量測表第 5 列；2026-12-09 現場確認），和內側讀數相同，柱北面與後牆共平面。推翻 12-08 影片的 13.20（單一影格段）。掃地機地圖缺角後緣 12.53、9 月「控台區深 131 cm」也指向這面牆' });
   seg('a_wS2', '南牆（親子室段）', [N(828, 810)[0], m(12.84)], [0, m(12.84)], { note: '地圖值；親子室段沒有量，可能和控台段不在同一條線上' });
-  seg('a_gE', '東側落地窗與花園門', N(120, 1334), N(120, 822), { type: 'glass', h: Hg, door: true, doorAt: m(0.9) });
+  seg('a_gE', '東側落地窗與花園門', N(120, 1334), N(120, 822), Object.assign({ type: 'glass', h: Hg, door: true, doorAt: m(0.9), bandColor: '#d4d2cb', src: 'est' }, WIN_TOP, { note: '窗頂 2026-12-10（④ 照片估值，待捲尺）：結構同南側窗，平頂到 2.83 是淺灰色區塊（影片 7708 第 13 秒，顏色比南側淺，像捲簾布），2.53–2.83 一排小氣窗、每格左右兩片，2.37–2.53 橫框，以下是落地門窗。分格沿用平均切，未核' }));
   // 東側凹室北牆：整面是儲藏櫃，從凹室西牆做到東牆；後方的牆退到櫃背 z = −0.71（櫃深 0.62 加半牆厚）
   // 2026-12-08 影片 68.5、69.5、90、91 秒與 Gemini 盲核 D2：木門在凹室西牆（南北向），不在北牆
   // 2026-12-09 捲尺（2026-12-09 現場）：櫃寬 3.815、櫃深 0.73（量測表第 37 列）。櫃子從凹室隔牆做到東牆，所以隔牆東面 = 東牆 − 3.815 = 19.20，比地圖（18.93）東移 0.27；隔牆厚 0.10 是估的
@@ -623,7 +631,7 @@ function buildArch(P) {
   // 東側凹室：木門、儲藏櫃
   // 2026-09-12 驗證（match/cab_check.py）：櫃面與地圖北緣齊平（z = 0），櫃子嵌在牆裡往北 0.62 m；照片 3 以 z = 0 算櫃子右端 x 23.54，正好接東牆
   // 木門鉸鏈在東側門框、往東開，打開時門片貼在第一段拉門前面（影片 91、89.5 秒），所以門片擋住的後方與上方仍是櫃體（2026-09-12 現場指正）
-  add({ id: 'a_dCorr', type: 'door', name: '往後走道木門（凹室西牆，鉸鏈在北側，往東開進凹室）', x: +(xW0 + 0.08).toFixed(3), z: +(N(291, 1282)[1] - 0.44 - 0.45).toFixed(3), rot: 90, w: 0.9, h: 1.95, hinge: 'E', src: 'vid', note: '門開在凹室西牆，門後是貼著舞台背牆背面往西的走廊（影片 91 秒）。門南框離舞台背牆轉角約 0.44 m（91 秒以門洞淨寬 0.8 m 為尺；92.5 秒估 0.35–0.5 m）；北框緊貼儲藏櫃西端，打開時擋住第一片拉門（68.5、69.5 秒）' });
+  add({ id: 'a_dCorr', type: 'door', name: '往後走道木門（凹室西牆，鉸鏈在北側，往東開進凹室）', x: +(xW0 + 0.08).toFixed(3), z: +(N(291, 1282)[1] - 0.44 - 0.45).toFixed(3), rot: 90, w: 0.9, h: 1.95, hinge: 'E', src: 'vid', note: '門開在凹室西牆，門後是貼著舞台背牆背面往西的走廊（影片 91 秒）。門南框離舞台背牆轉角約 0.44 m（91 秒以門洞淨寬 0.8 m 為尺；92.5 秒估 0.35–0.5 m）；北框緊貼儲藏櫃西端，打開時擋住第一片拉門（68.5、69.5 秒）。12-09 B 段影片 7745 第 0.3 秒以地磚透視還原（單一視角，旁證級，數值未改）：門框內淨寬約 0.93（外緣 1.05），北框外緣離櫃正面約 0.06；門洞南緣約在櫃正面以南 1.06，照模型背牆 1.243 推得離轉角約 0.19，與舊估 0.44 衝突，轉角不在畫面內，要一次捲尺（量測表第 36 列）' });
   add({ id: 'a_cab', type: 'cabinet', name: '北牆儲藏櫃（下層 3 片落地拉門、上櫃 8 門）', x: +((xCabW + xE) / 2).toFixed(3), z: -0.365, w: +(xE - xCabW).toFixed(3), d: 0.73, h: 2.67, doors: 3, upper: 0.74, upperN: 8, color: '#f6f5f1', src: 'est', note: '從凹室西牆做到東牆（2026-12-08 影片 68.5–70.5 秒，上櫃數到 8 扇）；木門打開時會擋住第一段拉門。櫃頂約 2.67 m、上下櫃分界約 1.93 m（照片 3 扣掉牆邊偏高 0.16）；2026-12-09 捲尺（2026-12-09 現場）：寬 3.815、深 0.73 已確認（量測表第 37 列；舊值寬 3.99、深 0.62）；頂高未量' });
 
   // 控台區（寬、深為實測）
@@ -840,18 +848,29 @@ BUILD.relief = function (it, G) {
   G.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 1), new THREE.LineBasicMaterial({ color: '#b5b1a7' })));
 };
 
+// 2026-12-10 加窗頂區塊：band 是灰色區塊下緣（區塊從 band 做到 h，不透明）；tr 是大玻璃頂的橫框、trH 是橫框厚；
+// trSplit 讓每格氣窗分左右兩片；mulls 是直框的本地 x 位置（沒給就照寬度平均切，約 1.6 m 一格）。沒給 band 時與舊畫法相同
 BUILD.glass = function (it, G) {
-  var w = it.w, h = it.h, sill = it.sill || 0.08, tr = Math.min(h - 0.1, 2.35);
+  var w = it.w, h = it.h, sill = it.sill || 0.08, top = it.band ? Math.min(it.band, h) : h;
+  var tr = it.tr != null ? it.tr : Math.min(h - 0.1, 2.35), trH = it.trH || 0.05;
   var fc = it.frame || '#6b6862';
   var gm = mat(it.frosted ? '#e8ecec' : '#bcd3d8', { opacity: it.frosted ? 0.7 : 0.28, side: THREE.DoubleSide });
   if (sill > 0.1) G.add(boxMesh(w, sill, 0.1, it.panel || '#e9e7e0'));
-  var pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h - sill), gm);
-  pane.position.y = sill + (h - sill) / 2;
+  var pane = new THREE.Mesh(new THREE.PlaneGeometry(w, top - sill), gm);
+  pane.position.y = sill + (top - sill) / 2;
   G.add(pane);
   var fm = mat(fc);
-  [sill, tr, h - 0.05].forEach(function (y) { G.add(at(boxMesh(w, 0.05, 0.08, fm), 0, y, 0)); });
-  var n = Math.max(1, Math.round(w / 1.6));
-  for (var i = 0; i <= n; i++) G.add(at(boxMesh(0.06, h, 0.08, fm), -w / 2 + (w * i) / n, 0, 0));
+  G.add(at(boxMesh(w, 0.05, 0.08, fm), 0, sill, 0));
+  G.add(at(boxMesh(w, trH, 0.08, fm), 0, tr, 0));
+  G.add(at(boxMesh(w, 0.05, 0.08, fm), 0, top - 0.05, 0));
+  if (top < h) G.add(at(boxMesh(w, h - top, 0.06, it.bandColor || '#8f8f8b'), 0, top, 0));
+  var xs = it.mulls ? it.mulls.slice() : [];
+  if (!it.mulls) { var n = Math.max(1, Math.round(w / 1.6)); for (var i = 0; i <= n; i++) xs.push(-w / 2 + (w * i) / n); }
+  xs.forEach(function (x) { G.add(at(boxMesh(0.06, top, 0.08, fm), x, 0, 0)); });
+  if (it.trSplit) {
+    xs.sort(function (a, b) { return a - b; });
+    for (var j = 0; j < xs.length - 1; j++) G.add(at(boxMesh(0.04, top - tr - trH, 0.08, fm), (xs[j] + xs[j + 1]) / 2, tr + trH, 0));
+  }
   if (it.door) {
     var dx = it.doorAt || 0;
     G.add(at(boxMesh(0.08, 2.2, 0.1, fm), dx - 0.9, 0, 0));
@@ -1653,7 +1672,7 @@ function drumKitAcoustic(G) {
   //   2023 影片兩支麥頭都貼在頂蓋下方約 10–20 cm，視平線估算離台面約 1.55–1.65 m，和 2019 量測一致，所以高度不改
   //   轉軸高約 1.35–1.37 m（Gemini 量測 ①）；左麥頭被畫框切掉，高度是下限推估 ④
   //   機身水平：斜臂往上斜，麥克風在臂端夾頭處折成水平，麥頭朝外延伸、寬面（收音面）朝下（Churchfront 2019 11:20、11:22 特寫與 11:10 前側景 ①；特寫是仰拍，畫面上麥頭端略高約 10°，真實傾角換算不出，誤差 ±15° ④）
-  //   12-08 晚以前機身與斜臂同一直線、上仰約 19°，他指出角度不對後改
+  //   12-08 晚以前機身與斜臂同一直線、上仰約 19°，角度經指正後改
   function ohLevel(p, h) { return [p[0], h[1], p[2]]; } // 讓 micAt 的機身軸線取斜臂的水平投影
   var pR = [-0.72, 1.35, 0.58], hR = [-0.45, DRUM_OH_R, 0.08];
   boomStand(G, pR[0], pR[2], pR[1], micAt(G, 'C414', hR, [-0.25, 0.7, 0.0], ohLevel(pR, hR)), 0.16);
@@ -1905,7 +1924,7 @@ function beamLines(prj, scr) {
 <script>
 // 核心：狀態、場景、相機、點選拖曳、量測、聆聽點、存讀檔
 var App = (function () {
-  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 21;
+  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 22;
   var CUT_TYPES = { column: 1, door: 1, cabinet: 1, woodwall: 1 };
   var A = { state: null, sel: null, view: 'orbit', tool: 'select', listen: null, lock: true, lockSeat: true, snap: true, showCeil: true, acoustic: 'off', acScope: 'all', drumOpt: 'now', drumRiser: 0.2, drumBeams: true };
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
