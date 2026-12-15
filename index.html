@@ -299,6 +299,12 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
   #status{white-space:normal;flex-wrap:wrap;padding:6px 16px}
 }
 
+/* 全螢幕（2026-12-15）：原生全螢幕只放大 3D 區；iPhone Safari 不支援元素全螢幕，改用固定鋪滿 */
+main#stage:fullscreen{width:100vw;height:100vh}
+main#stage:-webkit-full-screen{width:100vw;height:100vh}
+body.fs-fallback main#stage{position:fixed;inset:0;z-index:50;height:100dvh}
+body.fs-fallback{overflow:hidden}
+
 /* 鼓區方案檢查結果（2026-12-07） */
 #drumOut p{margin:.35em 0;font-size:12.5px;line-height:1.55}
 #drumOut .warn{color:#a04a32;font-weight:600}
@@ -346,10 +352,13 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
       <button data-view="seat" title="點地板任一處，換成坐著的視線">座位視線</button>
       <button data-view="match" title="回到影片或照片的拍攝位置，疊原圖比對">拍攝視角</button>
     </div>
-    <div class="grp" id="toolGrp">
-      <button data-tool="select" class="on" title="點選、拖曳物件">選取</button>
-      <button data-tool="measure" title="點兩點量距離與聲音到達時間">量距離</button>
-      <button data-tool="listen" title="放一個聆聽點，列出每顆喇叭的距離與到達時間">聆聽點</button>
+    <div class="grp">
+      <div class="grp" id="toolGrp">
+        <button data-tool="select" class="on" title="點選、拖曳物件">選取</button>
+        <button data-tool="measure" title="點兩點量距離與聲音到達時間">量距離</button>
+        <button data-tool="listen" title="放一個聆聽點，列出每顆喇叭的距離與到達時間">聆聽點</button>
+      </div>
+      <button id="btnFull" title="只留 3D 畫面、填滿整個螢幕，接投影機或外接螢幕用（快捷鍵 F，Esc 離開）">全螢幕</button>
     </div>
   </div>
   <div id="tip" hidden></div><div id="hud"></div><div id="matchBar" hidden></div>
@@ -390,6 +399,8 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
     <h2>鼓區方案</h2>
     <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆。有罩或屏的方案都會把台上機櫃從畫面移除，切回現況就回來">方案
       <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option><option value="shield">未來：鼓屏（Bethel 2023 樣式，深色頂）＋墊高，移除機櫃</option><option value="bethel">Bethel 式透明鼓箱（深色頂、後方開放）＋腳輪平台</option></select></label>
+    <label class="fld" title="寫進配置、可以復原，也能另存成一套配置。對調時鍵盤、X-32 與鼓前畫架以主平台前緣中線鏡射；鼓組只平移不鏡射（鏡射會變左手鼓），地墊西南角剛好落在西側斜邊內。對調後這四件標成「推測」">鼓區位置
+      <select id="optSwap"><option value="east">東（現況）</option><option value="west">西（與鍵盤區對調）</option></select></label>
     <label class="fld" title="鼓台墊高。鋁擠型的底座本身含輪子，最低 20 cm">墊高
       <select id="optRiser"><option value="0">不墊</option><option value="0.2" selected>20 cm</option><option value="0.3">30 cm</option><option value="0.4">40 cm</option></select></label>
     <label class="chk"><input type="checkbox" id="optBeams" checked>顯示投影光路（以幕降下檢查）</label>
@@ -2689,7 +2700,8 @@ var App = (function () {
     // 有罩或屏的方案：站在舞台上的機櫃一起從畫面移除（只藏不刪，存檔不動；切回現況就回來）
     var o = DRUM_OPT[A.drumOpt] || {}, hideTypes = o.hide || [], removed = [], ids = [d.id], dx = 0, rackE = null;
     A.state.items.forEach(function (it) {
-      if (hideTypes.indexOf(it.type) >= 0 && (it.y || 0) > 0.2) {
+      // 只藏鼓組 3 m 內的機櫃：鼓區對調到西側時，東側機櫃跟罩體無關，留著（2026-12-15）
+      if (hideTypes.indexOf(it.type) >= 0 && (it.y || 0) > 0.2 && Math.abs(it.x - d.x) < 3) {
         ids.push(it.id); removed.push(it.name || it.id);
         // 鼓組在機櫃西側 2 m 內：罩體連鼓組東移，東緣補到機櫃原本的東緣（12-08 設計定案：鼓組都右移，右＝會眾看的東）
         var bx = itemBox(it);
@@ -2728,6 +2740,40 @@ var App = (function () {
     hook('onDrum', drumInfo);
   }
   A.drumInfo = function () { return drumInfo; };
+
+  // ---------- 鍵盤區與鼓區對調（2026-12-15）----------
+  // 寫進存檔、走復原堆疊。鍵盤、X-32、鼓前畫架以主平台前緣中線（x 13.31，前西角 9.62 與前東角 17.00 的中點）鏡射，朝向一起翻；
+  // 鼓組只平移不鏡射，鏡射會變左手鼓。西側斜邊比東側陡，照鏡射放地墊西南角會超出主平台約 0.1 m，
+  // 所以平移量取 8.01：地墊（1.6 × 1.4）西南角落在西斜邊內約 3 cm。兩種變換都可逆，手動微調過的位置對調回來也保留。
+  var SWAP_AXIS = 13.31, SWAP_DRUM_DX = 8.01, SWAP_MIRROR = ['i_key', 'p_x32', 'i_easel1'];
+  var SWAP_NAMES = {
+    i_drum: ['電子鼓', '電子鼓（與鍵盤區對調到西側）'],
+    i_key: ['鍵盤（樂手坐東面西）', '鍵盤（對調到東側，樂手坐西面東）'],
+    p_x32: ['X-32（IEM 用，直接放台面，操作者在西側）', 'X-32（IEM 用，對調到東側，操作者在東側）'],
+    i_easel1: ['畫架（油畫，東，在鼓正前方）', '畫架（油畫，跟著鼓對調到西，在鼓正前方）']
+  };
+  A.swapSide = function () {
+    var d = A.itemById('i_drum'), k = A.itemById('i_key');
+    return d && k ? (d.x > k.x ? 'east' : 'west') : null;
+  };
+  A.setSwap = function (side) {
+    var cur = A.swapSide(); if (!cur || cur === side) return;
+    var toW = side === 'west', d = A.itemById('i_drum');
+    d.x = +(d.x + (toW ? -SWAP_DRUM_DX : SWAP_DRUM_DX)).toFixed(3);
+    SWAP_MIRROR.forEach(function (id) {
+      var it = A.itemById(id); if (!it) return;
+      it.x = +(2 * SWAP_AXIS - it.x).toFixed(3); it.rot = -(it.rot || 0);
+    });
+    ['i_drum'].concat(SWAP_MIRROR).forEach(function (id) {
+      var it = A.itemById(id), nm = SWAP_NAMES[id]; if (!it) return;
+      if (nm && it.name === nm[toW ? 0 : 1]) it.name = nm[toW ? 1 : 0];
+      // 對調後的位置是提案，不是量到的：來源暫標推測，對調回來還原
+      if (toW) { if (it.srcSwap == null) it.srcSwap = it.src || ''; it.src = 'guess'; }
+      else if (it.srcSwap != null) { it.src = it.srcSwap || undefined; delete it.srcSwap; }
+      rebuildOne(id);
+    });
+    refreshSel(); A.commit(); hook('onSel');
+  };
   A.setDrumOpt = function (o) { A.drumOpt = o; rebuildDrum(); };
   A.setDrumRiser = function (h) { A.drumRiser = h; rebuildDrum(); };
   A.setDrumBeams = function (b) { A.drumBeams = b; rebuildDrum(); };
@@ -2991,6 +3037,8 @@ var App = (function () {
       var mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? A.redo() : A.undo(); return; }
       if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); if (A.sel) A.duplicate(A.sel); return; }
+      if (!mod && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); hook('onFullKey'); return; }
+      if (e.key === 'Escape' && document.body.classList.contains('fs-fallback')) { hook('onFullKey'); return; }
       if (e.key === 'Escape') { if (A.view === 'seat') A.setView('orbit'); else if (A.tool !== 'select') A.setTool('select'); else A.selectItem(null); return; }
       var it = A.sel && A.itemById(A.sel);
       if (!it || !A.editable(it)) return;
@@ -3199,7 +3247,32 @@ var UI = (function () {
   };
 
   // ---------- 清單與狀態列 ----------
+  // ---------- 全螢幕（2026-12-15）----------
+  // 有原生全螢幕就只放大 3D 區（#stage）；iPhone Safari 只准影片全螢幕，改成固定鋪滿整個視窗
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function toggleFull() {
+    var st = $('#stage');
+    if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (document.body.classList.contains('fs-fallback')) { document.body.classList.remove('fs-fallback'); syncFull(); return; }
+    var req = st.requestFullscreen || st.webkitRequestFullscreen;
+    function fallback() { if (!fsEl()) { document.body.classList.add('fs-fallback'); syncFull(); } }
+    if (req) {
+      var p = req.call(st);
+      if (p && p.catch) p.catch(fallback);
+      // 有些嵌入式瀏覽器回報支援、請求卻沒有下文也不報錯：0.7 秒內沒進全螢幕就改用鋪滿視窗
+      setTimeout(fallback, 700);
+    } else fallback();
+  }
+  function syncFull() {
+    if (fsEl()) document.body.classList.remove('fs-fallback');
+    var on = !!fsEl() || document.body.classList.contains('fs-fallback'), b = $('#btnFull');
+    b.textContent = on ? '離開全螢幕' : '全螢幕'; b.classList.toggle('on', on);
+  }
+  U.onFullKey = toggleFull;
+
   U.onItems = function () {
+    var sw = $('#optSwap'), side = App.swapSide && App.swapSide();
+    if (sw) { sw.disabled = !side; if (side) sw.value = side; }
     if (App.state) caption();
     renderList();
     $('#stSeats').textContent = '座位 ' + App.seatCount() + ' 張';
@@ -3384,6 +3457,9 @@ var UI = (function () {
     $('#btnAcFront').onclick = function () { acOn(); App.acousticView(true); };
     function drumOn() { var s = $('#optDrum'); if (s.value === 'now') { s.value = 'isopac'; App.setDrumOpt('isopac'); } }
     $('#optDrum').onchange = function (e) { App.setDrumOpt(e.target.value); };
+    $('#optSwap').onchange = function (e) { App.setSwap(e.target.value); };
+    $('#btnFull').onclick = toggleFull;
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, syncFull); });
     $('#optRiser').onchange = function (e) { App.setDrumRiser(+e.target.value); };
     $('#optBeams').onchange = function (e) { App.setDrumBeams(e.target.checked); };
     $('#btnDrumNear').onclick = function () { drumOn(); App.drumView('near'); };
