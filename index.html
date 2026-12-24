@@ -820,8 +820,10 @@ function buildDefaultItems(P) {
   add({ id: 'f_dock', type: 'box', g: 'furn', name: '掃地機器人基座', x: m(10.98), z: m(11.84), w: 0.35, d: 0.42, h: 0.45, color: '#f4f4f2', src: 'map', note: '地圖上的基座圖示位置；照片 2 在控台東端' });
 
   // 投影與視訊
-  add({ id: 'v_scrL', type: 'screen', g: 'av', name: '投影幕 西（電動）', x: 10.556, z: m(1.55), y: 2.48, w: 1.6, h: 1.0, down: true, src: 'est', note: '照片 1、2：降下時在十字架西側。2026-12-08 暫定 1.6 × 1.0 m，置中在木紋牆西翼上方（影片與 Gemini 盲核 D1：幕收在兩翼上方吊頂黑槽）。y 是幕底緣，模型幕面 2.48–3.48。旁證級（2026-12-09，照片 1 單一相機）：降下的西幕寬約 2.5–2.7 m、底緣約 1.5–1.65 m，右緣約在木紋牆中段西縫、左半部在西摺面前方，和模型值差 1 m 級；照片 2 看到同樣的大幕但相機未解。數值未寫回，待捲尺（量測表第 38 列）。2026-12-09 木紋牆改捲尺值後，幕中心跟著西翼中心移到 x 10.556；幕箱鑲在吊頂裡（2026-12-09 現場確認）' });
-  add({ id: 'v_scrR', type: 'screen', g: 'av', name: '投影幕 東（電動）', x: 16.036, z: m(1.55), y: 2.48, w: 1.6, h: 1.0, down: false, src: 'est', note: '這片曾有降不下來的狀況。y 是幕底緣。尺寸照西幕對稱設定；9 月照片沒有一張拍到東幕降下，東幕實際寬高與位置沒有任何影像證據（2026-12-09）。照片 1 推西幕約 2.5–2.7 × 2.0、底緣 1.5–1.65，若東幕對稱，會從中段東縫往東伸到約 x 18.3，待捲尺（量測表第 38 列）。2026-12-09 木紋牆改捲尺值後，幕中心跟著東翼中心移到 x 16.036；幕箱鑲在吊頂裡（2026-12-09 現場確認）' });
+  // 2026-12-24（STATE_V 29）：兩片幕改用主日直播影格求解，舊值 1.6 × 1.0、底緣 2.48。頂緣接舞台平頂
+  var Hs2 = +(P.Hg + 0.16).toFixed(3);
+  add({ id: 'v_scrL', type: 'screen', g: 'av', name: '投影幕 西（電動）', x: 9.94, z: 1.9, y: 1.82, w: 2.75, h: +(Hs2 - 1.82).toFixed(3), imgH: 1.58, down: true, src: 'vid', note: '主日直播影格聯合照片 1、2 求解（2026-12-24）：幕布寬約 2.68，加黑邊外寬 2.75，內外側緣逐一去除視角後變動在 0.1 m 內。y 是下緣黑桿底，取五場主日的中位；各場停放高度不同，直播場次約 1.72–1.87，2026-01 照片低到約 1.56。投影畫面高約 1.5，在幕布下段，上方是空白布。離背牆深度沒過門檻：取木紋牆中段前約 0.4，因為幕掛在摺面造型前方。待捲尺（量測表第 38 列）' });
+  add({ id: 'v_scrR', type: 'screen', g: 'av', name: '投影幕 東（電動）', x: 16.61, z: 1.9, y: 1.92, w: 2.75, h: +(Hs2 - 1.92).toFixed(3), imgH: 1.58, down: true, src: 'vid', note: '主日直播影格聯合照片 1、2 求解（2026-12-24）：幕布寬約 2.68，加黑邊外寬 2.75，內外側緣逐一去除視角後變動在 0.1 m 內。y 是下緣黑桿底，取五場主日的中位；直播場次約 1.88–1.94。近五個月的直播裡東幕都有降下使用，預設改成降下。投影畫面高約 1.5。離背牆深度沒過門檻，取法同西幕。待捲尺（量測表第 38 列）' });
   add({ id: 'v_prjL', type: 'projector', g: 'av', name: '投影機 西', x: 10.45, z: 7.42, y: 3.62, w: 0.54, d: 0.44, h: 0.14, rot: 180, src: 'est' });
   add({ id: 'v_prjR', type: 'projector', g: 'av', name: '投影機 東（型號未知）', x: 16.19, z: 7.37, y: 3.48, w: 0.5, d: 0.4, h: 0.14, rot: 180, src: 'est' });
   add({ id: 'v_tv', type: 'tv', g: 'av', name: '提詞電視 TCL 75P725（吊桿）', x: m(13.8), z: +(zWin - 0.60 - 0.0435).toFixed(3), y: 1.205, w: 1.677, h: 0.973, d: 0.087, rot: 180, hangTo: P.Hg, src: 'est', note: '2026-12-10 尺寸改 75P725 不含底座 1677×973×87（TCL 澳洲規格表，②）：P725 系列這輪查到 43、75、85 吋，沒查到 79 吋；12-08 照片 5 量電視寬約 1.66（x 12.35–14.01）也對上 75 吋，舊值 1.77×1.02 是 80 吋級。型號仍待現場看銘牌（第 56 列）。從天花板吊桿垂下，掛在南側窗前。底緣 1.205、電視面離窗 0.60 已確認（捲尺（2026-12-09 現場），量測表第 19 列，照片 7734、7735；舊值底緣 1.80）。尺寸與型號未核（第 56 列）' });
@@ -2349,10 +2351,10 @@ function segHitsBox(p, q, box) {
 }
 // 投影幕降下時的畫面上取樣點（12×8），回傳被擋比例
 function screenBlocked(scr, from, box) {
-  var n = 0, hit = 0, r = (scr.rot || 0) * D2R;
+  var n = 0, hit = 0, r = (scr.rot || 0) * D2R, vh = Math.min(scr.imgH || scr.h, scr.h); // imgH：投影畫面在幕布下段的高度，上方空白布不算
   for (var i = 0; i < 12; i++) for (var j = 0; j < 8; j++) {
     var u = (i + 0.5) / 12 - 0.5, v = (j + 0.5) / 8;
-    var p = new THREE.Vector3(scr.x + u * scr.w * Math.cos(r), (scr.y || 0) + v * scr.h, scr.z - u * scr.w * Math.sin(r));
+    var p = new THREE.Vector3(scr.x + u * scr.w * Math.cos(r), (scr.y || 0) + v * vh, scr.z - u * scr.w * Math.sin(r));
     n++; if (segHitsBox(from, p, box)) hit++;
   }
   return hit / n;
@@ -2376,7 +2378,7 @@ function beamLines(prj, scr) {
 <script>
 // 核心：狀態、場景、相機、點選拖曳、量測、聆聽點、存讀檔
 var App = (function () {
-  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 28;
+  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 29;
   var CUT_TYPES = { column: 1, door: 1, cabinet: 1, woodwall: 1 };
   var A = { state: null, sel: null, view: 'orbit', tool: 'select', listen: null, lock: true, lockSeat: true, snap: true, showCeil: true, acoustic: 'off', acScope: 'all', drumOpt: 'now', drumRiser: 0.2, drumBeams: true };
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
@@ -2568,6 +2570,14 @@ var App = (function () {
         if (i.id === 'p_rack' && eq28(i.x, 18.83) && eq28(i.z, 2.59) && eq28(i.w, 0.56) && eq28(i.h, 1.03)) return f;
         if (i.id === 'p_subR' && /頂上放小機架/.test(i.name || '')) i.name = f.name;
         return i;
+      });
+    }
+    // v29（2026-12-24）：投影幕改用主日直播影格求解的尺寸。只換仍在 v28 預設位置與尺寸的；移動過或改過尺寸的不動
+    if (st.v < 29) {
+      var fr29 = buildDefaultItems(st.P), eq29 = function (a, b) { return Math.abs(a - b) < 0.003; }, OX29 = { v_scrL: 10.556, v_scrR: 16.036 };
+      st.items = st.items.map(function (i) {
+        var f = fr29.filter(function (j) { return j.id === i.id; })[0];
+        return f && OX29[i.id] && eq29(i.x, OX29[i.id]) && eq29(i.w, 1.6) && eq29(i.h, 1.0) && eq29(i.y, 2.48) ? f : i;
       });
     }
     st.items = st.items.concat(buildArch(st.P));
@@ -3594,7 +3604,7 @@ var UI = (function () {
   function renderHelp() {
     $('#tab-help').innerHTML = '<div class="helpbody">' +
       '<h3>這份模型是什麼</h3><p>主堂的平面形狀取自掃地機器人「主堂前」的地圖，比例在 2026-12-08 改用影片裡的 80 cm 地磚校正，東西總長 23.0 m（± 0.1）。高度與物件擺放再用 2026-09-11 的影片和四張現場照片校對。地板上每一格就是現場一塊 80 cm 地磚。上方勾「掃地機地圖」可以把原圖疊在地板上對照。</p>' +
-      '<h3>哪裡準、哪裡是推測</h3><ul><li>實測：地磚 80 cm、控台區寬 299.5 cm、深 131 cm</li><li>影片數地磚（誤差約 1 到 10 cm）：主堂比例、舞台前緣與東側輪廓、台階高與踏面、東側喇叭位置</li><li>地圖換算（誤差約 ±3%）：主堂外框、舞台六角形外緣、柱位、親子室斜面、座位五區的位置與方向</li><li>原廠規格：JBL VRX932LAP、VRX918S、Turbosound TL-1201 的外形尺寸</li><li>照片與影片反推（2026-09-12）：Sub、FOH、front fill、side fill 的位置、高度、朝向與直放或橫躺；俯仰角是目測</li><li>影片反推：入口店面玻璃、大門、樓梯間白牆與交誼廳霧面玻璃的位置</li><li>影片推算：天花板高、舞台高度與前階寬、吊板與吊扇位置</li><li>推測：投影幕位置</li></ul><p>點任一物件，右側會標出它屬於哪一級。完整清單在專案資料夾的「平面推算與量測清單.md」。</p>' +
+      '<h3>哪裡準、哪裡是推測</h3><ul><li>實測：地磚 80 cm、控台區寬 299.5 cm、深 131 cm</li><li>影片數地磚（誤差約 1 到 10 cm）：主堂比例、舞台前緣與東側輪廓、台階高與踏面、東側喇叭位置</li><li>地圖換算（誤差約 ±3%）：主堂外框、舞台六角形外緣、柱位、親子室斜面、座位五區的位置與方向</li><li>原廠規格：JBL VRX932LAP、VRX918S、Turbosound TL-1201 的外形尺寸</li><li>照片與影片反推（2026-09-12）：Sub、FOH、front fill、side fill 的位置、高度、朝向與直放或橫躺；俯仰角是目測</li><li>影片反推：入口店面玻璃、大門、樓梯間白牆與交誼廳霧面玻璃的位置</li><li>影片推算：天花板高、舞台高度與前階寬、吊板與吊扇位置</li><li>主日直播影格求解（2026-12-24）：投影幕的寬度、左右位置與底緣，誤差約 10 cm</li><li>推測：投影幕離背牆的深度</li></ul><p>點任一物件，右側會標出它屬於哪一級。完整清單在專案資料夾的「平面推算與量測清單.md」。</p>' +
       '<h3>操作</h3><ul><li>左鍵拖曳空白處旋轉，右鍵或 Shift 拖曳平移，滾輪縮放</li><li>點物件選取，直接拖曳移動；方向鍵微移 5 cm，Shift 加方向鍵移一塊地磚</li><li>R 旋轉 15°，Delete 刪除，⌘D 複製，⌘Z 復原</li><li>座位視線：切過去後點地板任一處，就換成坐在那裡看舞台</li><li>量距離：點兩點，顯示距離、地磚數與聲音到達時間</li><li>聆聽點：點地板放一個人耳位置，右側列出每顆喇叭的距離與到達時間</li></ul>' +
       '<h3>存檔</h3><p>每次修改都自動存在這台電腦的這個瀏覽器裡。要換瀏覽器、給別人或備份，請用「匯出 JSON」，之後用「匯入 JSON」讀回。「另存配置」可以存多套，例如主日、特會、兒主大班。</p>' +
       '<h3>給其他軟體用</h3><p>「匯出 GLB」輸出標準 3D 檔，每個物件保留名稱與顏色（不含貼圖）。Blender 可以直接匯入 .glb；其他軟體請先確認是否支援 glTF。</p>' +
