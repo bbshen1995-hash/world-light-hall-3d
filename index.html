@@ -397,8 +397,8 @@ body.fs-fallback{overflow:hidden}
 
   <section class="block">
     <h2>鼓區方案</h2>
-    <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆。有罩或屏的方案都會把台上機櫃從畫面移除，切回現況就回來">方案
-      <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option><option value="shield">未來：鼓屏（Bethel 2023 樣式，深色頂）＋墊高，移除機櫃</option><option value="bethel">Bethel 式透明鼓箱（深色頂、後方開放）＋腳輪平台</option></select></label>
+    <label class="fld" title="提案圖層，不存進配置。罩體跟著鼓組物件的東西位置走，後緣貼舞台背牆。有罩或屏的方案都會把台上機架從畫面移除，切回現況就回來">方案
+      <select id="optDrum"><option value="now">現況（電子鼓）</option><option value="isopac">市售 IsoPac A 式全罩＋墊高</option><option value="alu">鋁擠型自製罩＋墊高</option><option value="shield">未來：鼓屏（Bethel 2023 樣式，深色頂）＋墊高，移開台上機架</option><option value="bethel">Bethel 式透明鼓箱（深色頂、後方開放）＋腳輪平台</option></select></label>
     <label class="fld" title="寫進配置、可以復原，也能另存成一套配置。對調時鍵盤、X-32 與鼓前畫架以主平台前緣中線鏡射；鼓組只平移不鏡射（鏡射會變左手鼓），地墊西南角剛好落在西側斜邊內。對調後這四件標成「推測」">鼓區位置
       <select id="optSwap"><option value="east">東（現況）</option><option value="west">西（與鍵盤區對調）</option></select></label>
     <label class="fld" title="鼓台墊高。鋁擠型的底座本身含輪子，最低 20 cm">墊高
@@ -802,7 +802,7 @@ function buildDefaultItems(P) {
   var SUBN = '型號 JBL VRX918SP（主動式），背板照片確認（2026-12-09 照片 7738、7739）。外形 508 × 597 × 749 mm（高×寬×深）取自 jblpro.com 原廠頁，與舊判定的 VRX918S 同箱體；直接放在台面上，沒有腳墊（量測表第 22 列）';
   // 西 Sub 以照片 3 與影片 8.2 秒兩條水平方位交會定位，卡在舞台西尖角；東 Sub 只有照片 3，前東角貼著斜前緣
   add({ id: 'p_subL', type: 'speaker', g: 'audio', name: 'Sub 西（直放，正面朝南）', model: 'JBL VRX918SP', role: 'SUB', x: m(7.70), z: m(2.57), y: sh, w: 0.597, h: 0.508, d: 0.749, mount: 'floor', rot: 0, src: 'est', note: SUBN });
-  add({ id: 'p_subR', type: 'speaker', g: 'audio', name: 'Sub 東（直放，正面朝南，頂上放小機架）', model: 'JBL VRX918SP', role: 'SUB', x: m(19.92), z: m(2.40), y: sh, w: 0.597, h: 0.508, d: 0.749, mount: 'floor', rot: 0, src: 'est', note: SUBN + '；後東角比地圖外框多出約 0.1 m，在地圖誤差內' });
+  add({ id: 'p_subR', type: 'speaker', g: 'audio', name: 'Sub 東（直放，正面朝南，頂上放兩台 stagebox）', model: 'JBL VRX918SP', role: 'SUB', x: m(19.92), z: m(2.40), y: sh, w: 0.597, h: 0.508, d: 0.749, mount: 'floor', rot: 0, src: 'est', note: SUBN + '；後東角比地圖外框多出約 0.1 m，在地圖誤差內' });
   add({ id: 'p_fohL', type: 'speaker', g: 'audio', name: 'FOH 西（立在 Sub 上）', model: 'JBL VRX932LAP', role: 'FOH', x: m(7.70), z: m(2.57), y: 2.27, w: 0.597, h: 0.349, d: 0.444, mount: 'pole', poleFrom: sh + 0.508, rot: 12, src: 'est', note: '每邊一顆；往中央內收約 12°，箱底離地約 2.27 m（±0.1）' });
   add({ id: 'p_fohR', type: 'speaker', g: 'audio', name: 'FOH 東（立在 Sub 上）', model: 'JBL VRX932LAP', role: 'FOH', x: m(19.92), z: m(2.40), y: +(sh + 0.508 + 1.36).toFixed(3), w: 0.597, h: 0.349, d: 0.444, mount: 'pole', poleFrom: sh + 0.508, rot: -12, src: 'ok', note: '每邊一顆；往中央內收約 12°。箱底高已確認，捲尺（2026-12-09 現場）：Sub 頂面到 FOH 箱底的立桿段 1.36（量測表第 24 列，照片 7741），加主平台 0.46 與 Sub 箱高 0.508 得 2.328；影片值 2.33。型號 VRX932LAP 由背板確認（照片 7740）' });
   // Front fill：TL-1201 橫躺在主平台前緣當 wedge 用（照片 3、影片 63.5 秒），面板朝會眾上仰
@@ -813,7 +813,8 @@ function buildDefaultItems(P) {
   add({ id: 'p_sideE', type: 'speaker', g: 'audio', name: 'Side fill 東（吊在儲藏櫃頂正上方）', model: 'Turbosound TL-1201', role: 'SIDE', x: m(22.0), z: -0.30, y: 2.92, w: 0.395, h: 0.55, d: 0.383, mount: 'hang', rod: 0.13, rot: 0, tilt: 15, src: 'est', note: '照片 3 單一視線；前後位置依影片 69.5 秒下緣貼著櫃頂線，判定吊在櫃頂正上方（z≈−0.3，±0.3）；俯角目測' });
   // 舊版在座位區上空放過兩顆「MID」推測喇叭（只憑 7/17 校正有 MX4 MID 一組），照片 3、4 拍到整片座位區天花板都沒有喇叭，v7 刪除
   add({ id: 'p_x32', type: 'console', g: 'audio', name: 'X-32（IEM 用，直接放台面，操作者在西側）', model: 'Behringer X32', x: 9.07, z: 2.75, y: sh, w: 0.9, d: 0.539, h: 0.214, rot: 90, src: 'vid', note: '外框照原廠 X32.dxf 三視圖（寬 899.5、含扶手深 538.9、最高 214.3 mm，側面 15° 與 24° 兩段斜面；2026-12-10 讀圖）。朝向 v24 改正：rot 90，推桿區朝西。影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0088 看到控台直接放在西畫架東側台面，長邊南北向、推桿朝西；前緣南北 z 2.21–3.29' });
-  add({ id: 'p_rack', type: 'rack', g: 'audio', name: '舞台機櫃（有輪，緊貼東 Sub 西側）', x: 18.83, z: 2.59, y: sh, w: 0.56, d: 0.6, h: 1.03, src: 'vid', note: '影片量測 2026-12-08（g0610 往北看：x 準、z ±0.15；g0088 往東北斜看：z 準、x ±0.3）：g0610 量前緣 x 18.56–19.10、z 2.85–2.93；高度以東 Sub 箱高比例換算約 1.03（含輪）；深 0.6 是假設' });
+  // 原本的帶輪高櫃（0.56 × 0.6 × 1.03）已撤掉，同一位置改放矮機架（2026-12-24，照片 7695–7697）
+  add({ id: 'p_rack', type: 'rack', g: 'audio', name: '舞台矮機架（直接放台面，緊貼東 Sub 西側）', style: 'frame', x: 18.79, z: 2.45, y: sh, w: 0.51, d: 0.50, h: 0.446, src: 'est', note: '照片 7695、7696、7697（2026-12-08 拍）。由上到下：FURMAN PL-PLUS C、WING Rack、FURMAN P-1800 PF R、Crown XLi 2500。位置與尺寸由照片 7696 以舞台四個邊角反推相機後量得（邊角殘差 1 px；同法量東 Sub 寬 0.581，原廠 0.597）：前緣 z 2.70、x 18.54–19.05、高約 0.45，誤差約 ±0.05；深度誤差較大，約 ±0.08。待捲尺' });
   add({ id: 'p_wing', type: 'console', g: 'audio', name: 'WING 控台（放在工作桌上，靠時鐘柱那段）', model: 'Behringer WING', x: 9.49, z: +(zCF + 0.23 + 0.30).toFixed(3), y: 0.20 + 0.77, w: 0.87, d: 0.584, h: 0.201, rot: 180, src: 'est', note: '外框照原廠尺寸圖（BE_0603-AFC_WING_DRW-Dimensional：寬 870、深 584、高 201 mm，2026-12-10 讀圖）；位置仍是推估。放在工作桌上（捲尺（2026-12-09 現場），量測表第 8 列）；底面 = 木地板 0.20 + 桌面 0.77。x 依影片 7713 第 25.5 秒 WING 東端離柱西面約 0.25 推，±0.2' });
   add({ id: 'p_desk', type: 'box', g: 'furn', name: '控台內側工作桌（貼前檯內側）', x: 8.80, z: +(zCF + 0.23 + 0.30).toFixed(3), y: 0.20, w: 2.76, d: 0.6, h: 0.77, note: '桌面高 0.77 已確認（捲尺（2026-12-09 現場），量測表第 7 列）。桌子貼著前檯內側（影片 7713），桌深 0.6 與桌寬是估的', color: '#efece4', src: 'est' });
   add({ id: 'f_dock', type: 'box', g: 'furn', name: '掃地機器人基座', x: m(10.98), z: m(11.84), w: 0.35, d: 0.42, h: 0.45, color: '#f4f4f2', src: 'map', note: '地圖上的基座圖示位置；照片 2 在控台東端' });
@@ -1475,6 +1476,7 @@ BUILD.console = function (it, G) {
 };
 
 BUILD.rack = function (it, G) {
+  if (it.style === 'frame') { G.add(boxMesh(it.w, it.h, it.d, '#1f1f22')); return; }
   G.add(boxMesh(it.w, it.h, it.d, '#1f1f22'));
   G.add(at(boxMesh(it.w * 0.86, it.h * 0.86, 0.01, '#3a3d42'), 0, it.h * 0.07, it.d / 2 + 0.003));
 };
@@ -1727,8 +1729,47 @@ function speakerBodyFine(B, it) {
   } else if (axis !== 'x') [-1, 1].forEach(function (k) { B.add(at(boxMesh(0.006, Math.min(0.05, h * 0.15), Math.min(0.14, d * 0.3), pocket), k * (w / 2 - 0.002), -0.025, -0.02)); });
   if (/JBL/.test(it.model || '')) B.add(at(boxMesh(0.07, 0.02, 0.004, mat('#d0d0d0', { k: 'metal' })), w / 2 - bs - 0.05, -h / 2 + bt + 0.012, d / 2 - 0.005));
 }
-// 舞台機櫃（照片 g0610）：黑色機櫃、前方沖孔網門看得到裡面的機器、右側把手、底下四顆輪子。內部機器數量與高度是示意
+// 舞台矮機架（照片 7695–7697）：上蓋較寬、前方四條機架耳、沒有側板與門。由上到下是電源、WING Rack、電源、功放；層高照照片比例
+function lowRack(it, G) {
+  var w = it.w, h = it.h, d = it.d, k = h / 0.446, bw = 0.483, zf = d / 2 - 0.012;
+  var blk = mat('#18181a', { k: 'paint' }), pan = mat('#26272a', { k: 'paint' }), knob = mat('#3a3b3f', { k: 'plastic' }), lite = mat('#c9ccd0', { k: 'plastic' });
+  function B(bx, by, bz, m, x, y, z) { G.add(at(boxMesh(bx, by, bz, m), x, y * k, z)); }
+  function K(r, x, y, z) { var c = cyl(r, r, 0.018, knob, 16); c.rotation.x = Math.PI / 2; c.position.set(x, y * k, z); G.add(c); }
+  B(w, 0.027 * k, d, blk, 0, 0.419, 0);                                   // 上蓋
+  B(w - 0.07, 0.003, d - 0.08, mat('#232326', { k: 'paint' }), 0, 0.4465, 0);
+  [-1, 1].forEach(function (s) {                                          // 機架耳與後立柱
+    B(0.018, 0.419 * k, 0.03, blk, s * (bw / 2 - 0.009), 0, zf - 0.02);
+    B(0.018, 0.419 * k, 0.03, blk, s * (bw / 2 - 0.009), 0, -d / 2 + 0.03);
+  });
+  B(0.44, 0.088 * k, d - 0.06, blk, 0, 0.002, -0.02);                      // Crown XLi 2500（2U）
+  B(bw, 0.086 * k, 0.012, pan, 0, 0.003, zf);
+  [-1, 1].forEach(function (s) {
+    var g = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.055 * k), mat('#ffffff', { map: perfTex(0.12, 0.055), k: 'grille' }));
+    g.position.set(s * 0.155, 0.045 * k, zf + 0.0075); G.add(g); K(0.012, s * 0.055, 0.03, zf + 0.012);
+  });
+  B(0.05, 0.009, 0.002, lite, 0, 0.068, zf + 0.007);
+  B(0.44, 0.042 * k, 0.26, blk, 0, 0.092, zf - 0.14);                      // FURMAN P-1800 PF R（1U）
+  B(bw, 0.042 * k, 0.012, pan, 0, 0.092, zf);
+  B(0.08, 0.024, 0.003, mat('#0f1a24', { k: 'screen' }), 0, 0.101, zf + 0.007); B(0.03, 0.022, 0.003, knob, -0.17, 0.102, zf + 0.007); K(0.01, 0.17, 0.113, zf + 0.012);
+  B(0.44, 0.176 * k, 0.21, mat('#2a2b2f', { k: 'paint' }), 0, 0.147, zf - 0.09); // WING Rack（4U）：機身、兩側把手、螢幕、旋鈕與按鍵
+  B(0.45, 0.176 * k, 0.012, pan, 0, 0.147, zf + 0.012);
+  [-1, 1].forEach(function (s) { B(0.014, 0.19 * k, 0.05, blk, s * 0.234, 0.14, zf + 0.015); });
+  B(0.235, 0.135 * k, 0.003, mat('#141b26', { k: 'screen' }), -0.065, 0.17, zf + 0.0195);
+  for (var i = 0; i < 6; i++) B(0.014, 0.007, 0.003, lite, -0.205, 0.182 + i * 0.02, zf + 0.0195);
+  B(0.012, 0.09, 0.003, mat('#0d0e10', { k: 'screen' }), 0.072, 0.21, zf + 0.0195);
+  B(0.1, 0.024, 0.003, mat('#0f1a24', { k: 'screen' }), 0.15, 0.29, zf + 0.0195);
+  for (i = 0; i < 4; i++) {
+    K(0.009, 0.112 + i * 0.026, 0.265, zf + 0.026);
+    for (var j = 0; j < 3; j++) B(0.013, 0.01, 0.003, lite, 0.112 + i * 0.026, 0.195 + j * 0.02, zf + 0.0195);
+  }
+  B(0.44, 0.042 * k, 0.26, blk, 0, 0.376, zf - 0.14);                      // FURMAN PL-PLUS C（1U）
+  B(bw, 0.042 * k, 0.012, pan, 0, 0.376, zf);
+  B(0.12, 0.008, 0.003, mat('#0f1a24', { k: 'screen' }), 0, 0.394, zf + 0.007); K(0.015, -0.1, 0.397, zf + 0.012); K(0.015, 0.1, 0.397, zf + 0.012); B(0.014, 0.022, 0.006, knob, 0.185, 0.386, zf + 0.007);
+  hitBox(it, G);
+}
+// 帶輪高櫃（照片 g0610；2026-12-24 已撤，物件庫的「機櫃」仍用這個造型）：黑色機櫃、前方沖孔網門看得到裡面的機器、右側把手、底下四顆輪子。內部機器數量與高度是示意
 FINE.rack = function (it, G) {
+  if (it.style === 'frame') return lowRack(it, G);
   var w = it.w, h = it.h, d = it.d, cw = 0.07, paint = mat('#1b1b1d', { k: 'paint' });
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) {
     var x = s[0] * (w / 2 - 0.05), z = s[1] * (d / 2 - 0.05);
@@ -1911,13 +1952,17 @@ function exportGLB(root) {
 // 鼓屏（2026-12-08 加，對應 drum-plan-2027 方案乙「鼓屏＋墊高」）：12-08 深夜起改成 2023 Bethel 箱體樣式（深色頂蓋、後方開放、無吸音屏），原本是開頂。
 //   箱體樣式照 2023 Bethel 現場錄影（共用 glassBox，①形態）：前 3 片、兩側各 2 片到後緣、深色頂蓋、後方開放；占地 2.3 × 2.0 m、板高 1.85 m 是提案值 ④（12-08 深夜改成錄影樣式，原本是 24"×66" 開頂壓克力 7 片）
 //   有罩或屏的方案（IsoPac、鋁擠、鼓屏）都把舞台機櫃（p_rack）從畫面移除（12-08 設計定案），罩體連鼓組東移、東緣補到機櫃原本的東緣
+//   那座高櫃 2026-12-24 已撤掉，現場換成矮機架；東移基準固定成高櫃原本的東緣 DRUM_EAST，不跟著矮機架變，方案數字才不會改動
+var DRUM_EAST = 19.11;
+// 鼓組在這條線西側 0.56–2.56 m 內才東移（同原本「高櫃西緣在鼓組東側 2 m 內」的條件）；鼓區對調到西側時不動
+function drumEastFor(o, d) { var g = DRUM_EAST - 0.56 - d.x; return o.shiftIntoHidden && g > 0 && g < 2 ? DRUM_EAST : null; }
 
 var IN = 0.0254;
 var DRUM_OH_R = 1.58, DRUM_OH_L = 1.65; // overhead 麥頭離鼓台面高度：右 156–161、左 >159 cm（Gemini 影格量測，12-08 裁決取下緣）
 var DRUM_OPT = {
   isopac: { label: '市售 IsoPac A 式全罩＋墊高', W: 76 * IN, D: 108 * IN, H: 78 * IN, hide: ['rack'], shiftIntoHidden: true },
   alu: { label: '鋁擠型自製罩＋墊高（韓吉式）', W: 2.2, D: 2.3, H: 2.05, deck: 0.2, hide: ['rack'], shiftIntoHidden: true },
-  shield: { label: '鼓屏（Bethel 2023 箱體樣式：深色頂、後方開放）＋墊高，移除機櫃', W: 2.3, D: 2.0, H: 1.85, open: true, hide: ['rack'], shiftIntoHidden: true },
+  shield: { label: '鼓屏（Bethel 2023 箱體樣式：深色頂、後方開放）＋墊高，移開台上機架', W: 2.3, D: 2.0, H: 1.85, open: true, hide: ['rack'], shiftIntoHidden: true },
   bethel: { label: 'Bethel 式透明鼓箱（深色頂蓋、後方開放、腳輪平台）', W: 2.2, D: 2.2, H: 1.85, deck: 0.2, rack: false, clear: true, hide: ['rack'], shiftIntoHidden: true }
 };
 
@@ -2331,7 +2376,7 @@ function beamLines(prj, scr) {
 <script>
 // 核心：狀態、場景、相機、點選拖曳、量測、聆聽點、存讀檔
 var App = (function () {
-  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 27;
+  var LS_CUR = 'hall3d.current', LS_LAYOUTS = 'hall3d.layouts', STATE_V = 28;
   var CUT_TYPES = { column: 1, door: 1, cabinet: 1, woodwall: 1 };
   var A = { state: null, sel: null, view: 'orbit', tool: 'select', listen: null, lock: true, lockSeat: true, snap: true, showCeil: true, acoustic: 'off', acScope: 'all', drumOpt: 'now', drumRiser: 0.2, drumBeams: true };
   var renderer, scene, persp, ortho, root, helpers, selBox, groups = {};
@@ -2513,6 +2558,16 @@ var App = (function () {
         var o = OP27[i.id], f = fr27.filter(function (j) { return j.id === i.id; })[0];
         if (o && f && Math.abs(i.x - o[0]) < 0.003 && Math.abs(i.z - o[1]) < 0.003 && Math.abs(i.y - o[2]) < 0.003) ['x', 'z', 'y', 'w', 'd', 'h'].forEach(function (k) { i[k] = f[k]; });
         if ((i.type === 'seatblock' || i.type === 'chair') && i.color === '#d9d4c8') i.color = '#c6b9a6';
+      });
+    }
+    // v28（2026-12-24）：台上的帶輪高櫃撤掉，換成矮機架。只換仍在舊預設位置與尺寸的那一座；使用者移動過或刪掉的不動
+    if (st.v < 28) {
+      var fr28 = buildDefaultItems(st.P), eq28 = function (a, b) { return Math.abs(a - b) < 0.003; };
+      st.items = st.items.map(function (i) {
+        var f = fr28.filter(function (j) { return j.id === i.id; })[0]; if (!f) return i;
+        if (i.id === 'p_rack' && eq28(i.x, 18.83) && eq28(i.z, 2.59) && eq28(i.w, 0.56) && eq28(i.h, 1.03)) return f;
+        if (i.id === 'p_subR' && /頂上放小機架/.test(i.name || '')) i.name = f.name;
+        return i;
       });
     }
     st.items = st.items.concat(buildArch(st.P));
@@ -2875,14 +2930,13 @@ var App = (function () {
     var d = drumItem();
     if (A.drumOpt === 'now' || !d) { hook('onDrum', null); return; }
     // 有罩或屏的方案：站在舞台上的機櫃一起從畫面移除（只藏不刪，存檔不動；切回現況就回來）
-    var o = DRUM_OPT[A.drumOpt] || {}, hideTypes = o.hide || [], removed = [], ids = [d.id], dx = 0, rackE = null;
+    var o = DRUM_OPT[A.drumOpt] || {}, hideTypes = o.hide || [], removed = [], ids = [d.id], dx = 0;
+    // 罩體連鼓組東移，東緣補到舊高櫃原本的東緣（12-08 設計定案：鼓組都右移，右＝會眾看的東）
+    var rackE = drumEastFor(o, d);
     A.state.items.forEach(function (it) {
       // 只藏鼓組 3 m 內的機櫃：鼓區對調到西側時，東側機櫃跟罩體無關，留著（2026-12-15）
       if (hideTypes.indexOf(it.type) >= 0 && (it.y || 0) > 0.2 && Math.abs(it.x - d.x) < 3) {
         ids.push(it.id); removed.push(it.name || it.id);
-        // 鼓組在機櫃西側 2 m 內：罩體連鼓組東移，東緣補到機櫃原本的東緣（12-08 設計定案：鼓組都右移，右＝會眾看的東）
-        var bx = itemBox(it);
-        if (o.shiftIntoHidden && !bx.isEmpty() && bx.min.x > d.x && bx.min.x - d.x < 2) rackE = Math.max(rackE == null ? -1e9 : rackE, bx.max.x);
       }
     });
     var ctx = { drum: d, stage: A.stageItem(), riserH: A.drumRiser, dx: 0 };
@@ -3306,11 +3360,7 @@ var App = (function () {
     items.filter(function (it) { return it.type === 'screen'; }).forEach(function (s) { ov.push(obb(s.x, s.z, s.w, 0.02, s.rot, s.y || 0, (s.y || 0) + s.h, (s.name || s.id) + '（降下）')); });
     var d = drumItem();
     if (d) Object.keys(DRUM_OPT).forEach(function (k) {
-      var ctx = { drum: d, stage: A.stageItem(), riserH: A.drumRiser, dx: 0 }, r = buildDrumOverlay(k, ctx), rackE = null;
-      if (DRUM_OPT[k].shiftIntoHidden) items.forEach(function (it) {
-        if ((DRUM_OPT[k].hide || []).indexOf(it.type) < 0 || (it.y || 0) <= 0.2) return;
-        var bx = itemBox(it); if (!bx.isEmpty() && bx.min.x > d.x && bx.min.x - d.x < 2) rackE = Math.max(rackE == null ? -1e9 : rackE, bx.max.x);
-      });
+      var ctx = { drum: d, stage: A.stageItem(), riserH: A.drumRiser, dx: 0 }, r = buildDrumOverlay(k, ctx), rackE = drumEastFor(DRUM_OPT[k], d);
       if (rackE != null && rackE - r.info.box.max.x > 0.005) { ctx.dx = rackE - r.info.box.max.x; r = buildDrumOverlay(k, ctx); }
       var b = r.info.box; ov.push(obb((b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2, b.max.x - b.min.x, b.max.z - b.min.z, 0, b.min.y, b.max.y, '鼓區：' + DRUM_OPT[k].label));
     });
@@ -3599,7 +3649,7 @@ var UI = (function () {
     var L = [];
     var top = d.open ? '屏頂' : d.clear ? '箱頂' : '罩頂', body = d.open ? '鼓屏' : d.clear ? '鼓箱' : '罩體';
     L.push('<b>' + d.label + '</b>：占地 ' + cm(d.W) + ' × ' + cm(d.D) + ' cm，' + top + '離主堂地板 ' + cm(d.top) + ' cm。');
-    if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回現況就回來）。' + (d.dx > 0.005 ? body + '連鼓組往東（會眾看的右邊）移 ' + cm(d.dx) + ' cm，補進機櫃空出的位置。' : ''));
+    if (d.removed && d.removed.length) L.push('已從畫面移除：' + d.removed.join('、') + '（存檔不動，切回現況就回來）。' + (d.dx > 0.005 ? body + '連鼓組往東（會眾看的右邊）移 ' + cm(d.dx) + ' cm，東緣補到舊機櫃原本的東緣。' : ''));
     if (d.inside === false) L.push('<span class="warn">' + body + '超出舞台主平台</span>（前緣到主平台邊 ' + cm(d.frontGap) + ' cm）。');
     else if (d.frontGap != null) L.push(body + '前緣到主平台前緣剩 ' + cm(d.frontGap) + ' cm。');
     if (d.ceilGap != null) L.push(top + '到弧形白天花 ' + cm(d.ceilGap) + ' cm。');
