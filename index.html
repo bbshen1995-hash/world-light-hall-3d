@@ -186,7 +186,7 @@
    要宣告在 body（data-look 所在層），寫在 :root 會先解析成 tokens.css 預設的 Mocha 色 */
 body{
   --panel:var(--paper);
-  --muted:rgba(47,62,74,.68);           /* accent-strong 降透明，--accent 對比只有 2.96:1，不拿來排小字 */
+  --muted:rgba(47,62,74,.8);           /* accent-strong 降透明，--accent 對比只有 2.96:1，不拿來排小字 */
   --on:var(--accent-strong); --onink:#fafbf9;
 }
 *{box-sizing:border-box}
@@ -231,6 +231,18 @@ input[type=checkbox]{accent-color:var(--accent-strong)}
 .tabs button.on{background:transparent;color:var(--accent-strong);box-shadow:inset 0 -2px 0 var(--accent-strong);font-weight:700}
 .tab{display:none;padding:14px}
 .tab.on{display:block}
+/* 左側面板預設收成一條直的分頁，點了才展開（12-25）；3D 畫面因此多出 222px */
+body.left-closed{grid-template-columns:48px 1fr 290px}
+body.left-closed .tabs{flex-direction:column;border-bottom:0}
+body.left-closed .tabs button{flex:none;writing-mode:vertical-rl;padding:16px 0;width:100%;line-height:46px;letter-spacing:.16em;border-bottom:1px solid var(--line)}
+
+/* 檔案選單 */
+#bar{position:relative;z-index:20}
+.menuwrap{position:relative}
+#fileMenu{position:absolute;right:0;top:calc(100% + 6px);min-width:150px;padding:5px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-soft)}
+#fileMenu button{border:0;background:transparent;text-align:left;padding:7px 10px}
+#fileMenu button:hover,#fileMenu button:focus-visible{background:var(--ground)}
+#fileMenu hr{width:100%;margin:4px 0;border:0;border-top:1px solid var(--line)}
 .tab h3{font-size:11.5px;color:var(--muted);margin:16px 0 6px;font-weight:700;letter-spacing:.14em}
 .tab h3:first-child{margin-top:0}
 .libgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -248,7 +260,13 @@ main#stage{grid-area:stage;position:relative;overflow:hidden;min-width:0;backgro
 .viewbar{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;z-index:2;pointer-events:none}
 .viewbar .grp{pointer-events:auto}
 .viewbar button{background:rgba(250,248,245,.94)}
-.viewbar button.on{background:var(--on)}
+/* 視角是這一頁的主操作：做大、連成一條，整個畫面只有它用實心底色 */
+#viewGrp{gap:0;flex-wrap:nowrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:var(--shadow-soft)}
+#viewGrp button{border:0;border-radius:0;padding:9px 18px;font-size:14.5px;letter-spacing:.04em;white-space:nowrap}
+#viewGrp button + button{border-left:1px solid var(--line)}
+#viewGrp button.on{background:var(--on);font-weight:700}
+/* 工具與全螢幕退成次要：選中的用粗框，不用實心底色 */
+#toolGrp button.on,#btnFull.on{background:var(--paper);color:var(--accent-strong);border-color:var(--accent-strong);box-shadow:inset 0 0 0 1px var(--accent-strong);opacity:1}
 #tip{position:absolute;pointer-events:none;background:rgba(42,38,34,.88);color:#fff;padding:3px 8px;border-radius:3px;font-size:12px;white-space:nowrap;z-index:3}
 #hud{position:absolute;left:16px;top:62px;background:rgba(250,248,245,.94);border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:12px;max-width:60%;z-index:2}
 #hud:empty{display:none}
@@ -287,13 +305,21 @@ table.lt th:first-child,table.lt td:first-child{text-align:left}
 .helpbody p,.helpbody li{font-size:12.5px;line-height:var(--leading-body)}
 .helpbody ul{padding-left:18px;margin:4px 0}
 
-@media (max-width:1100px){body{grid-template-columns:230px 1fr 250px}#bar{padding:10px 16px}}
+@media (max-width:1100px){body{grid-template-columns:230px 1fr 250px}body.left-closed{grid-template-columns:48px 1fr 250px}#bar{padding:10px 16px}}
 /* 手機與窄螢幕：3D 畫面放最上面，面板往下疊，整頁可捲動 */
 @media (max-width:820px){
-  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62vh auto auto auto;grid-template-areas:"bar" "stage" "right" "left" "st";overflow:auto;height:auto}
+  body,body.left-closed{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62vh auto auto auto;grid-template-areas:"bar" "stage" "right" "left" "st";overflow:auto;height:auto}
   #bar{padding:10px 16px}
   #left,#right{border-width:1px 0 0 0;max-height:none;min-width:0}
   #right{min-height:0}
+  /* 手機的分頁維持橫排，只是預設不展開內容 */
+  body.left-closed .tabs{flex-direction:row}
+  body.left-closed .tabs button{flex:1;writing-mode:horizontal-tb;padding:12px 0;line-height:1.6;letter-spacing:.08em;border-bottom:0}
+  #fileMenu{right:auto;left:0}
+  #fileMenu button{padding:10px}
+  .viewbar{top:10px;left:10px;right:10px}
+  #viewGrp{width:100%}
+  #viewGrp button{flex:1;padding:10px 0;font-size:14px;letter-spacing:0}
   #caption{display:none}
   #hud{top:auto;bottom:12px;max-width:none;right:16px}
   #status{white-space:normal;flex-wrap:wrap;padding:6px 16px}
@@ -310,7 +336,7 @@ body.fs-fallback{overflow:hidden}
 #drumOut .warn{color:#a04a32;font-weight:600}
 </style>
 </head>
-<body data-look="slate">
+<body data-look="slate" class="left-closed">
 <header id="bar">
   <div class="brand">
     <div class="eyebrow">WORLD LIGHT · SANCTUARY MODEL</div>
@@ -324,21 +350,27 @@ body.fs-fallback{overflow:hidden}
     <span class="sep"></span>
     <select id="layoutSel" title="已存的配置"></select>
     <button id="btnSaveAs">另存配置</button>
-    <button id="btnImportJson">匯入 JSON</button>
-    <button id="btnExportJson">匯出 JSON</button>
-    <button id="btnExportGlb" class="primary">匯出 GLB</button>
+    <div class="menuwrap">
+      <button id="btnFile" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu">檔案</button>
+      <div id="fileMenu" role="menu" aria-label="檔案" hidden>
+        <button id="btnImportJson" role="menuitem">匯入 JSON</button>
+        <button id="btnExportJson" role="menuitem">匯出 JSON</button>
+        <hr>
+        <button id="btnExportGlb" role="menuitem">匯出 GLB</button>
+      </div>
+    </div>
     <input type="file" id="fileJson" accept=".json,application/json" hidden>
   </div>
 </header>
 
 <aside id="left">
-  <nav class="tabs">
-    <button data-tab="lib" class="on">物件庫</button>
+  <nav class="tabs" title="點一下展開，再點一次收起">
+    <button data-tab="lib">物件庫</button>
     <button data-tab="list">物件清單</button>
     <button data-tab="arch">建築尺寸</button>
     <button data-tab="help">說明</button>
   </nav>
-  <section id="tab-lib" class="tab on"></section>
+  <section id="tab-lib" class="tab"></section>
   <section id="tab-list" class="tab"><input id="listFilter" placeholder="篩選名稱"><div id="listBody"></div></section>
   <section id="tab-arch" class="tab"></section>
   <section id="tab-help" class="tab"></section>
@@ -346,7 +378,7 @@ body.fs-fallback{overflow:hidden}
 
 <main id="stage"><canvas id="c"></canvas><img id="matchImg" alt="" hidden>
   <div class="viewbar">
-    <div class="grp" id="viewGrp">
+    <div class="grp" id="viewGrp" role="group" aria-label="視角">
       <button data-view="orbit" class="on" title="自由環繞">3D 環繞</button>
       <button data-view="plan" title="正上方平面圖">平面</button>
       <button data-view="seat" title="點地板任一處，換成坐著的視線">座位視線</button>
@@ -3697,8 +3729,8 @@ var UI = (function () {
       '<h3>這份模型是什麼</h3><p>主堂的平面形狀取自掃地機器人「主堂前」的地圖，比例在 2026-12-08 改用影片裡的 80 cm 地磚校正，東西總長 23.0 m（± 0.1）。高度與物件擺放再用 2026-09-11 的影片和四張現場照片校對。地板上每一格就是現場一塊 80 cm 地磚。上方勾「掃地機地圖」可以把原圖疊在地板上對照。</p>' +
       '<h3>哪裡準、哪裡是推測</h3><ul><li>實測：地磚 80 cm、控台區寬 299.5 cm、深 131 cm</li><li>影片數地磚（誤差約 1 到 10 cm）：主堂比例、舞台前緣與東側輪廓、台階高與踏面、東側喇叭位置</li><li>地圖換算（誤差約 ±3%）：主堂外框、舞台六角形外緣、柱位、親子室斜面、座位五區的位置與方向</li><li>原廠規格：JBL VRX932LAP、VRX918S、Turbosound TL-1201 的外形尺寸</li><li>照片與影片反推（2026-09-12）：Sub、FOH、front fill、side fill 的位置、高度、朝向與直放或橫躺；俯仰角是目測</li><li>影片反推：入口店面玻璃、大門、樓梯間白牆與交誼廳霧面玻璃的位置</li><li>影片推算：天花板高、舞台高度與前階寬、吊板與吊扇位置</li><li>主日直播影格求解（2026-12-24）：投影幕的寬度、左右位置與底緣，誤差約 10 cm</li><li>推測：投影幕離背牆的深度</li></ul><p>點任一物件，右側會標出它屬於哪一級。完整清單在專案資料夾的「平面推算與量測清單.md」。</p>' +
       '<h3>操作</h3><ul><li>左鍵拖曳空白處旋轉，右鍵或 Shift 拖曳平移，滾輪縮放</li><li>點物件選取，直接拖曳移動；方向鍵微移 5 cm，Shift 加方向鍵移一塊地磚</li><li>R 旋轉 15°，Delete 刪除，⌘D 複製，⌘Z 復原</li><li>座位視線：切過去後點地板任一處，就換成坐在那裡看舞台</li><li>量距離：點兩點，顯示距離、地磚數與聲音到達時間</li><li>聆聽點：點地板放一個人耳位置，右側列出每顆喇叭的距離與到達時間</li></ul>' +
-      '<h3>存檔</h3><p>每次修改都自動存在這台電腦的這個瀏覽器裡。要換瀏覽器、給別人或備份，請用「匯出 JSON」，之後用「匯入 JSON」讀回。「另存配置」可以存多套，例如主日、特會、兒主大班。</p>' +
-      '<h3>給其他軟體用</h3><p>「匯出 GLB」輸出標準 3D 檔，每個物件保留名稱與顏色（不含貼圖）。Blender 可以直接匯入 .glb；其他軟體請先確認是否支援 glTF。</p>' +
+      '<h3>存檔</h3><p>每次修改都自動存在這台電腦的這個瀏覽器裡。要換瀏覽器、給別人或備份，請按右上「檔案」裡的「匯出 JSON」，之後用「匯入 JSON」讀回。「另存配置」可以存多套，例如主日、特會、兒主大班。</p>' +
+      '<h3>給其他軟體用</h3><p>右上「檔案」裡的「匯出 GLB」輸出標準 3D 檔，每個物件保留名稱與顏色（不含貼圖）。Blender 可以直接匯入 .glb；其他軟體請先確認是否支援 glTF。</p>' +
       '</div>';
   }
 
@@ -3767,15 +3799,36 @@ var UI = (function () {
     $$('#toolGrp button').forEach(function (b) { b.classList.toggle('on', b.dataset.tool === App.tool); });
     if (App.tool !== 'listen') $('#listenOut').hidden = true;
   };
+  function bindFileMenu() {
+    var btn = $('#btnFile'), menu = $('#fileMenu'), items = document.querySelectorAll('#fileMenu button');
+    function show(open) { menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    btn.onclick = function () { show(menu.hidden); };
+    menu.addEventListener('click', function (e) { if (e.target.closest('button')) show(false); });
+    // 方向鍵在模型裡是微移物件，選單開著時要攔下來
+    menu.parentNode.addEventListener('keydown', function (e) {
+      if (menu.hidden && !(e.target === btn && e.key === 'ArrowDown')) return;
+      var i = Array.prototype.indexOf.call(items, document.activeElement);
+      if (e.key === 'ArrowDown') { show(true); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') items[(i + items.length - 1) % items.length].focus();
+      else if (e.key === 'Escape') { show(false); btn.focus(); }
+      else return;
+      e.preventDefault(); e.stopPropagation();
+    });
+    document.addEventListener('pointerdown', function (e) { if (!menu.hidden && !menu.parentNode.contains(e.target)) show(false); }, true);
+  }
   function bind() {
     $$('#viewGrp button').forEach(function (b) { b.onclick = function () { App.setView(b.dataset.view); }; });
     $$('#toolGrp button').forEach(function (b) { b.onclick = function () { App.setTool(b.dataset.tool); }; });
     $$('.tabs button').forEach(function (b) {
       b.onclick = function () {
-        $$('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
-        $$('.tab').forEach(function (t) { t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab); });
+        // 點已展開的那一頁＝收起；左側預設收著（12-25）
+        var open = !b.classList.contains('on');
+        document.body.classList.toggle('left-closed', !open);
+        $$('.tabs button').forEach(function (x) { x.classList.toggle('on', open && x === b); });
+        $$('.tab').forEach(function (t) { t.classList.toggle('on', open && t.id === 'tab-' + b.dataset.tab); });
       };
     });
+    bindFileMenu();
     $('#optCeil').onchange = function (e) { App.showCeil = e.target.checked; };
     $('#optRender').onchange = function (e) { App.setRender(e.target.value); };
     $('#optDetail').onchange = function (e) { App.setDetail(e.target.value); };
